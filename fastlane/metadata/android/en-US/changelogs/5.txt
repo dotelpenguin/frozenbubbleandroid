@@ -1,0 +1,5 @@
+1.4:
+- Demo mode: the CPU plays Arcade behind the menu when it's left idle
+- Back Up and Restore your progress, scores, Stats and Options
+- Android's backup skips games in progress
+- Level editor games no longer change your pack's best scores

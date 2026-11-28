@@ -207,6 +207,18 @@
     <item quantity="other">%1$s – %2$d canciones</item>
   </plurals>
   <string name="opt_reset_progress">Reiniciar progreso</string>
+  <string name="opt_backup_menu">Copia de seguridad</string>
+  <string name="opt_no_file_picker">No hay ningún selector de archivos en este dispositivo.</string>
+  <string name="opt_backup">Copia de seguridad…</string>
+  <string name="opt_restore">Restaurar…</string>
+  <string name="backup_done">Copia guardada.</string>
+  <string name="backup_failed">No se pudo guardar la copia.</string>
+  <string name="restore_title">¿Restaurar la copia?</string>
+  <string name="restore_message">¿Reemplazar el progreso, las estrellas, los récords, los datos y las opciones de este teléfono por la copia del %1$s? No se puede deshacer. Tu carpeta de música y las partidas en curso no cambian.</string>
+  <string name="restore_button">Restaurar</string>
+  <string name="backup_restored">Copia restaurada.</string>
+  <string name="restore_bad">Este archivo no es una copia de Frozen Bubble HD.</string>
+  <string name="restore_failed">No se pudo restaurar la copia.</string>
   <string name="reset_confirm_title">¿Reiniciar el progreso?</string>
   <string name="reset_confirm_message">Puzle vuelve al nivel 1 y se borran tus mejores puntuaciones de Puzle y tu partida de Puzle guardada.</string>
   <string name="reset_confirm_button">Reiniciar</string>
@@ -222,6 +234,8 @@
   <string name="hs_none">Aún no hay récords</string>
   <string name="hs_best_ingame">Récord: %1$d disparos · %2$s · %3$s</string>
   <string name="opt_show_best">Mostrar récord</string>
+  <string name="opt_demo">Modo demo</string>
+  <string name="demo_label">Demo · toca para jugar</string>
   <string name="resume">Reanudar</string>
   <string name="quit">Salir</string>
   <string name="hs_best_arcade">Récord: %1$s · %2$s</string>

@@ -83,6 +83,14 @@ public class OptionsMenus {
     default boolean networkGame() {
       return false;
     }
+    /** Save a backup (pick where); false if this screen can't. */
+    default boolean backUp() {
+      return false;
+    }
+    /** Restore a backup (pick the file); false if this screen can't. */
+    default boolean restoreBackup() {
+      return false;
+    }
     /** Restart the current game with the changed settings. */
     default void restartGame() {
     }
@@ -308,6 +316,7 @@ public class OptionsMenus {
     items.add(toggle(R.string.opt_hurry, KEY_RUSH_ME, true, null));
     items.add(toggle(R.string.opt_compressor, KEY_COMPRESSOR, false, null));
     items.add(toggle(R.string.opt_show_best, KEY_SHOW_BEST, true, null));
+    items.add(toggle(R.string.opt_demo, DemoMode.KEY, true, null));
     if (!host.inGame()) {
       // Not offered mid-game: the game being played would save its
       // level back over the reset.
@@ -322,10 +331,38 @@ public class OptionsMenus {
   }
 
   /**
+   * Options › Backup (only on the home screen's Options: a game being
+   * played would save over a restore).
+   */
+  public void showBackupMenu(Runnable onClose) {
+    showMenu(onClose, R.string.opt_backup_menu, null,
+        action(R.string.opt_backup, () -> {
+          if (!host.backUp())
+            toast(R.string.backup_failed);
+        }),
+        action(R.string.opt_restore, () -> {
+          if (!host.restoreBackup())
+            toast(R.string.restore_failed);
+        }));
+  }
+
+  /**
    * Ask before doing something that can't be undone: a title, a message,
    * and the action's button with Cancel, in place of the category popup.
    */
   private void showConfirm(int titleId, int messageId, int okId,
+                           final Runnable onOk) {
+    showConfirm(titleId, activity.getString(messageId), okId, onOk);
+  }
+
+  /** Ask before restoring a backup made on <code>when</code>. */
+  public void confirmRestore(String when, Runnable onOk) {
+    showConfirm(R.string.restore_title,
+                activity.getString(R.string.restore_message, when),
+                R.string.restore_button, onOk);
+  }
+
+  private void showConfirm(int titleId, CharSequence messageText, int okId,
                            final Runnable onOk) {
     final AlertDialog dialog = new AlertDialog.Builder(activity).create();
     LinearLayout box = new LinearLayout(activity);
@@ -340,7 +377,7 @@ public class OptionsMenus {
     TextView message = new TextView(activity);
     styleText(message, 15);
     message.setTypeface(null, Typeface.NORMAL);
-    message.setText(messageId);
+    message.setText(messageText);
     message.setPadding(pad, pad, pad, 0);
     box.addView(message);
     Button ok = MenuButtons.create(activity, okId, v -> {

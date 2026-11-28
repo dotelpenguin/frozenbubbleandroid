@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android's automatic backup (Android 11 and earlier): progress, scores,
+  Stats and Options (settings files and score databases) are backed up.
+  Games in progress (files/FrozenBubble-*.save) are left out; a restored
+  phone simply starts those levels fresh. The music folder is a setting,
+  but CustomMusic ignores it on a phone that hasn't granted that folder.
+-->
+<full-backup-content>
+  <exclude domain="file" path="." />
+</full-backup-content>

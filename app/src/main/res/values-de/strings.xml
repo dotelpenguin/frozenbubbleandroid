@@ -205,6 +205,18 @@
     <item quantity="other">%1$s – %2$d Songs</item>
   </plurals>
   <string name="opt_reset_progress">Fortschritt löschen</string>
+  <string name="opt_backup_menu">Sicherung</string>
+  <string name="opt_no_file_picker">Auf diesem Gerät ist keine Dateiauswahl verfügbar.</string>
+  <string name="opt_backup">Sichern…</string>
+  <string name="opt_restore">Wiederherstellen…</string>
+  <string name="backup_done">Sicherung gespeichert.</string>
+  <string name="backup_failed">Die Sicherung konnte nicht gespeichert werden.</string>
+  <string name="restore_title">Sicherung wiederherstellen?</string>
+  <string name="restore_message">Fortschritt, Sterne, Bestwerte, Statistik und Optionen auf diesem Handy durch die Sicherung vom %1$s ersetzen? Das lässt sich nicht rückgängig machen. Musikordner und laufende Spiele bleiben, wie sie sind.</string>
+  <string name="restore_button">Wiederherstellen</string>
+  <string name="backup_restored">Sicherung wiederhergestellt.</string>
+  <string name="restore_bad">Diese Datei ist keine Frozen-Bubble-HD-Sicherung.</string>
+  <string name="restore_failed">Die Sicherung konnte nicht wiederhergestellt werden.</string>
   <string name="reset_confirm_title">Level-Fortschritt zurücksetzen?</string>
   <string name="reset_confirm_message">Puzzle beginnt wieder bei Level 1. Deine Puzzle-Bestwerte und dein gespeichertes Puzzle-Spiel werden gelöscht.</string>
   <string name="reset_confirm_button">Zurücksetzen</string>
@@ -220,6 +232,8 @@
   <string name="hs_none">Noch keine Ergebnisse</string>
   <string name="hs_best_ingame">Rekord: %1$d Schüsse · %2$s · %3$s</string>
   <string name="opt_show_best">Rekord anzeigen</string>
+  <string name="opt_demo">Demo-Modus</string>
+  <string name="demo_label">Demo · zum Spielen tippen</string>
   <string name="resume">Weiter</string>
   <string name="quit">Beenden</string>
   <string name="hs_best_arcade">Rekord: %1$s · %2$s</string>

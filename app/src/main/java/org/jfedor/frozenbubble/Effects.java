@@ -291,8 +291,15 @@ public class Effects {
   /*
    * Vibration (shared).
    */
+  /** The demo game (see DemoMode): no vibration. */
+  private static volatile boolean sQuiet = false;
+
+  public static void setQuiet(boolean quiet) {
+    sQuiet = quiet;
+  }
+
   static void vibrate(int ms, int amplitude) {
-    if (!vibration || (sVibrator == null)) {
+    if (!vibration || sQuiet || (sVibrator == null)) {
       return;
     }
     try {

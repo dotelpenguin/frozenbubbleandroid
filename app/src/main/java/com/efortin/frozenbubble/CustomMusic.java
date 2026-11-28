@@ -117,7 +117,23 @@ public final class CustomMusic {
   public static Uri getFolder(Context context) {
     String folder = Prefs.get(context)
         .getString(KEY_FOLDER, null);
-    return (folder == null) ? null : Uri.parse(folder);
+    if (folder == null) {
+      return null;
+    }
+    Uri uri = Uri.parse(folder);
+    // A folder this phone can't read (e.g. restored by Android's backup
+    // from another phone): as if none were chosen.
+    try {
+      for (android.content.UriPermission p :
+           context.getContentResolver().getPersistedUriPermissions()) {
+        if (p.isReadPermission() && uri.equals(p.getUri())) {
+          return uri;
+        }
+      }
+    } catch (RuntimeException e) {
+      return uri;
+    }
+    return null;
   }
 
   /**

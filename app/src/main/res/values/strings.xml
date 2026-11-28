@@ -206,6 +206,18 @@
     <item quantity="other">%1$s – %2$d songs</item>
   </plurals>
   <string name="opt_reset_progress">Reset Progress</string>
+  <string name="opt_backup_menu">Backup</string>
+  <string name="opt_no_file_picker">No file picker is available on this device.</string>
+  <string name="opt_backup">Back Up…</string>
+  <string name="opt_restore">Restore…</string>
+  <string name="backup_done">Backup saved.</string>
+  <string name="backup_failed">Couldn’t save the backup.</string>
+  <string name="restore_title">Restore Backup?</string>
+  <string name="restore_message">Replace this phone’s progress, stars, scores, Stats and Options with the backup from %1$s? This can’t be undone. Your music folder and games in progress stay as they are.</string>
+  <string name="restore_button">Restore</string>
+  <string name="backup_restored">Backup restored.</string>
+  <string name="restore_bad">This file isn’t a Frozen Bubble HD backup.</string>
+  <string name="restore_failed">Couldn’t restore the backup.</string>
   <string name="reset_confirm_title">Reset level progress?</string>
   <string name="reset_confirm_message">This takes Puzzle back to level 1 and clears your Puzzle best scores and saved Puzzle game.</string>
   <string name="reset_confirm_button">Reset</string>
@@ -221,6 +233,8 @@
   <string name="hs_none">No scores yet</string>
   <string name="hs_best_ingame">Best: %1$d shots · %2$s · %3$s</string>
   <string name="opt_show_best">Best Score</string>
+  <string name="opt_demo">Demo Mode</string>
+  <string name="demo_label">Demo · tap to play</string>
   <string name="resume">Resume</string>
   <string name="quit">Quit</string>
   <string name="hs_best_arcade">Best: %1$s · %2$s</string>

@@ -91,6 +91,8 @@ public class PreferencesActivity extends Activity
     implements OptionsMenus.Host {
 
   private static final int REQUEST_MUSIC_FOLDER = 2001;
+  private static final int REQUEST_BACKUP       = 2002;
+  private static final int REQUEST_RESTORE      = 2003;
 
   private SharedPreferences sp;
   private SoundManager      mSoundManager;
@@ -173,7 +175,9 @@ public class PreferencesActivity extends Activity
         MenuButtons.create(this, R.string.opt_effects,
                            v -> { openCategory(); menus.showEffectsMenu(backToMain); }),
         MenuButtons.create(this, R.string.opt_language,
-                           v -> { openCategory(); menus.showLanguageMenu(backToMain); }) },
+                           v -> { openCategory(); menus.showLanguageMenu(backToMain); }),
+        MenuButtons.create(this, R.string.opt_backup_menu,
+                           v -> { openCategory(); menus.showBackupMenu(backToMain); }) },
         MenuButtons.create(this, R.string.back,
                            v -> { click(); closeOptions(); }));
     ScrollView scroll = new ScrollView(this);
@@ -289,6 +293,122 @@ public class PreferencesActivity extends Activity
     return true;
   }
 
+  /** Save a backup: Android's Save dialog, then write it. */
+  @Override
+  public boolean backUp() {
+    Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+    intent.addCategory(Intent.CATEGORY_OPENABLE);
+    intent.setType(BackupRestore.MIME);
+    intent.putExtra(Intent.EXTRA_TITLE, BackupRestore.suggestedName());
+    try {
+      startActivityForResult(intent, REQUEST_BACKUP);
+    } catch (ActivityNotFoundException e) {
+      Toast.makeText(this, R.string.opt_no_file_picker, Toast.LENGTH_LONG).show();
+    }
+    return true;
+  }
+
+  /** Restore a backup: pick the file, check it, ask, then restore. */
+  @Override
+  public boolean restoreBackup() {
+    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+    intent.addCategory(Intent.CATEGORY_OPENABLE);
+    // Android's picker can't filter by file name, only by type, and a
+    // .fbhd file has no type of its own: it shows as a plain binary
+    // file (application/octet-stream).  Showing only those hides photos,
+    // music, documents and the like; a wrong file is refused after.
+    intent.setType(BackupRestore.MIME);
+    try {
+      startActivityForResult(intent, REQUEST_RESTORE);
+    } catch (ActivityNotFoundException e) {
+      Toast.makeText(this, R.string.opt_no_file_picker, Toast.LENGTH_LONG).show();
+    }
+    return true;
+  }
+
+  private void writeBackup(final Uri uri) {
+    final android.content.Context app = getApplicationContext();
+    new Thread(() -> {
+      boolean ok;
+      try (java.io.OutputStream out =
+               app.getContentResolver().openOutputStream(uri, "wt")) {
+        if (out == null) {
+          throw new java.io.IOException("no stream");
+        }
+        BackupRestore.write(app, out);
+        ok = true;
+      } catch (java.io.IOException | RuntimeException e) {
+        ok = false;
+      }
+      final boolean done = ok;
+      runOnUiThread(() -> Toast.makeText(app,
+          done ? R.string.backup_done : R.string.backup_failed,
+          Toast.LENGTH_LONG).show());
+    }, "FB-backup").start();
+  }
+
+  private void readBackup(final Uri uri) {
+    final android.content.Context app = getApplicationContext();
+    new Thread(() -> {
+      BackupRestore.Backup backup = null;
+      int error = 0;
+      try (java.io.InputStream in = app.getContentResolver().openInputStream(uri)) {
+        if (in == null) {
+          throw new java.io.IOException("no stream");
+        }
+        backup = BackupRestore.read(app, in);
+      } catch (BackupRestore.NotABackupException e) {
+        error = R.string.restore_bad;
+      } catch (java.io.IOException | RuntimeException e) {
+        error = R.string.restore_failed;
+      }
+      final BackupRestore.Backup found = backup;
+      final int why = error;
+      runOnUiThread(() -> {
+        if (isFinishing()) {
+          return;
+        }
+        if (found == null) {
+          Toast.makeText(app, why, Toast.LENGTH_LONG).show();
+          return;
+        }
+        String when = java.text.DateFormat.getDateTimeInstance(
+            java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
+            .format(new java.util.Date(found.created));
+        menus.confirmRestore(when, () -> applyBackup(found));
+      });
+    }, "FB-restore").start();
+  }
+
+  /** Restore, then start the menus again with the restored settings. */
+  private void applyBackup(final BackupRestore.Backup backup) {
+    final android.content.Context app = getApplicationContext();
+    new Thread(() -> {
+      boolean ok;
+      try {
+        BackupRestore.restore(app, backup);
+        ok = true;
+      } catch (java.io.IOException | RuntimeException e) {
+        ok = false;
+      }
+      final boolean done = ok;
+      runOnUiThread(() -> {
+        Toast.makeText(app, done ? R.string.backup_restored
+                                 : R.string.restore_failed,
+                       Toast.LENGTH_LONG).show();
+        if (done) {
+          menus.closeOpenMenu();
+          Intent home = new Intent(app, HomeScreen.class);
+          home.putExtra("startHomeScreen", true);
+          home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK |
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK);
+          startActivity(home);
+          finish();
+        }
+      });
+    }, "FB-restore").start();
+  }
+
   @Override
   public void placePopup(Window window) {
     // Centered on the screen.
@@ -306,6 +426,15 @@ public class PreferencesActivity extends Activity
   protected void onActivityResult(int requestCode, int resultCode,
                                   Intent data) {
     super.onActivityResult(requestCode, resultCode, data);
+    if ((requestCode == REQUEST_BACKUP) || (requestCode == REQUEST_RESTORE)) {
+      if ((resultCode == RESULT_OK) && (data != null) && (data.getData() != null)) {
+        if (requestCode == REQUEST_BACKUP)
+          writeBackup(data.getData());
+        else
+          readBackup(data.getData());
+      }
+      return;
+    }
     if (requestCode != REQUEST_MUSIC_FOLDER) {
       return;
     }

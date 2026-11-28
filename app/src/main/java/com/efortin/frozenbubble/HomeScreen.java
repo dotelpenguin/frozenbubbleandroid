@@ -1210,6 +1210,140 @@ public class HomeScreen extends Activity {
     }
   }
 
+  /*
+   * Demo mode (see DemoMode): after a while with nothing touched on the
+   * main menu, the CPU plays Arcade, dimmed, behind the buttons.  Any
+   * touch, key or controller input stops it; the tap that stops it does
+   * nothing else.
+   */
+  private final android.os.Handler demoHandler =
+      new android.os.Handler(android.os.Looper.getMainLooper());
+  private final Runnable demoStarter = this::startDemo;
+  private GameView demoView    = null;
+  private View     demoDim     = null;
+  private TextView demoLabel   = null;
+  private boolean  resumed     = false;
+  /** The touch or key that stopped the demo: ignored until released. */
+  private boolean  demoSwallow = false;
+
+  /** Start (again) counting the idle time before the demo. */
+  private void scheduleDemo() {
+    demoHandler.removeCallbacks(demoStarter);
+    if (homeShown && !finished && (demoView == null)) {
+      demoHandler.postDelayed(demoStarter, DemoMode.IDLE_MS);
+    }
+  }
+
+  private void startDemo() {
+    if ((demoView != null) || finished || !homeShown || !resumed ||
+        (myLayout == null)) {
+      return;
+    }
+    if ((pageSelected != 1) || (openPopups > 0) || !hasWindowFocus() ||
+        !DemoMode.allowed(this)) {
+      // Not now (another page, a popup, Battery Saver, switched off).
+      scheduleDemo();
+      return;
+    }
+    DemoMode.begin();
+    try {
+      demoView = new GameView(this, true);
+    } catch (RuntimeException e) {
+      demoView = null;
+      DemoMode.end();
+      return;
+    }
+    // Under everything: the game, then the dark layer, then the buttons.
+    myLayout.addView(demoView, 0, new LayoutParams(
+        LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+    demoDim = new View(this);
+    demoDim.setBackgroundColor(DemoMode.DIM_COLOR);
+    myLayout.addView(demoDim, 1, new LayoutParams(
+        LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+    demoLabel = new TextView(this);
+    demoLabel.setText(R.string.demo_label);
+    demoLabel.setTextColor(0xB4FFFFFF);
+    demoLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+    demoLabel.setTypeface(Typeface.DEFAULT_BOLD);
+    demoLabel.setShadowLayer(4f, 0f, 0f, 0xFF000000);
+    LayoutParams lp = new LayoutParams(LayoutParams.WRAP_CONTENT,
+                                       LayoutParams.WRAP_CONTENT);
+    lp.addRule(RelativeLayout.ALIGN_PARENT_TOP);
+    lp.addRule(RelativeLayout.CENTER_HORIZONTAL);
+    lp.topMargin = (int) (24 * getResources().getDisplayMetrics().density);
+    myLayout.addView(demoLabel, 2, lp);
+    // The game shows through where the menu's picture was.
+    myImageView.setVisibility(View.INVISIBLE);
+    demoView.startDemo();
+  }
+
+  private void stopDemo() {
+    demoHandler.removeCallbacks(demoStarter);
+    if (demoView == null) {
+      return;
+    }
+    GameView view = demoView;
+    demoView = null;
+    view.cleanUp();
+    if (myLayout != null) {
+      myLayout.removeView(view);
+      myLayout.removeView(demoDim);
+      myLayout.removeView(demoLabel);
+    }
+    demoDim   = null;
+    demoLabel = null;
+    if (myImageView != null) {
+      myImageView.setVisibility(View.VISIBLE);
+    }
+    DemoMode.end();
+  }
+
+  /** Any input: stop the demo (the input does nothing else). */
+  private boolean demoInput(boolean down) {
+    if (down) {
+      demoSwallow = (demoView != null);
+      stopDemo();
+      scheduleDemo();
+    }
+    return demoSwallow;
+  }
+
+  @Override
+  public boolean dispatchTouchEvent(MotionEvent event) {
+    int action = event.getActionMasked();
+    if (demoInput(action == MotionEvent.ACTION_DOWN)) {
+      if ((action == MotionEvent.ACTION_UP) ||
+          (action == MotionEvent.ACTION_CANCEL)) {
+        demoSwallow = false;
+      }
+      return true;
+    }
+    return super.dispatchTouchEvent(event);
+  }
+
+  @Override
+  public boolean dispatchKeyEvent(KeyEvent event) {
+    boolean down = (event.getAction() == KeyEvent.ACTION_DOWN) &&
+                   (event.getRepeatCount() == 0);
+    if (demoInput(down)) {
+      if (event.getAction() == KeyEvent.ACTION_UP) {
+        demoSwallow = false;
+      }
+      return true;
+    }
+    return super.dispatchKeyEvent(event);
+  }
+
+  @Override
+  public boolean dispatchGenericMotionEvent(MotionEvent event) {
+    // A controller's stick: stops the demo, then moves through the menu.
+    if (demoInput(true)) {
+      demoSwallow = false;
+      return true;
+    }
+    return super.dispatchGenericMotionEvent(event);
+  }
+
   /** The language this screen was created in (see LocaleHelper). */
   private String shownLanguage = "";
 
@@ -1237,6 +1371,7 @@ public class HomeScreen extends Activity {
   }
 
   private void cleanUp() {
+    stopDemo();
     if (mSoundManager != null) {
       mSoundManager.cleanUp();
     }
@@ -1561,6 +1696,7 @@ public class HomeScreen extends Activity {
    */
   private void displayPage(int pageID) {
     pageSelected = pageID;
+    scheduleDemo();
     removeDynamicViews();
     switch (pageID) {
       default:
@@ -1754,6 +1890,8 @@ public class HomeScreen extends Activity {
   @Override
   public void onPause() {
     super.onPause();
+    resumed = false;
+    stopDemo();
     // The music pauses in onActivityStopped (see watchMenuMusic), not
     // here, so it keeps playing when Help & About or Options opens.
   }
@@ -1767,6 +1905,8 @@ public class HomeScreen extends Activity {
   @Override
   public void onResume() {
     super.onResume();
+    resumed = true;
+    scheduleDemo();
     if (!LocaleHelper.getLanguage(this).equals(shownLanguage)) {
       // The language was changed in Options: reload the menu in it.
       reloadForLanguage();
@@ -1803,6 +1943,11 @@ public class HomeScreen extends Activity {
     if (hasFocus) {
       restoreGamePrefs();
       setWindowLayout ();
+      scheduleDemo();
+    }
+    else {
+      // e.g. the notification shade or a popup.
+      stopDemo();
     }
   }
 
@@ -2033,6 +2178,7 @@ public class HomeScreen extends Activity {
       if (FirstRunSetup.isNeeded(this)) {
         myLayout.post(this::startFirstRunSetup);
       }
+      scheduleDemo();
     }
   }
 

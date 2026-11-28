@@ -104,8 +104,15 @@ public class SoundManager {
     }
   }
 
+  /** No sound effects at all (the demo game). */
+  private boolean muted = false;
+
+  public void setMuted(boolean muted) {
+    this.muted = muted;
+  }
+
   public void playSound(String id, int resId) {
-    if (FrozenBubble.getSoundOn()) {
+    if (!muted && FrozenBubble.getSoundOn()) {
       for (SoundPoolContainer container : containers) {
         if (container.contains(id)) {
           container.play(id, resId);

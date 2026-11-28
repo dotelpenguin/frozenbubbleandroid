@@ -207,6 +207,18 @@
     <item quantity="other">%1$s – %2$d morceaux</item>
   </plurals>
   <string name="opt_reset_progress">Remise à zéro</string>
+  <string name="opt_backup_menu">Sauvegarde</string>
+  <string name="opt_no_file_picker">Aucun sélecteur de fichiers n’est disponible sur cet appareil.</string>
+  <string name="opt_backup">Sauvegarder…</string>
+  <string name="opt_restore">Restaurer…</string>
+  <string name="backup_done">Sauvegarde enregistrée.</string>
+  <string name="backup_failed">Impossible d’enregistrer la sauvegarde.</string>
+  <string name="restore_title">Restaurer la sauvegarde ?</string>
+  <string name="restore_message">Remplacer la progression, les étoiles, les records, les stats et les options de ce téléphone par la sauvegarde du %1$s ? Impossible d’annuler. Ton dossier de musique et les parties en cours restent tels quels.</string>
+  <string name="restore_button">Restaurer</string>
+  <string name="backup_restored">Sauvegarde restaurée.</string>
+  <string name="restore_bad">Ce fichier n’est pas une sauvegarde de Frozen Bubble HD.</string>
+  <string name="restore_failed">Impossible de restaurer la sauvegarde.</string>
   <string name="reset_confirm_title">Réinitialiser la progression ?</string>
   <string name="reset_confirm_message">Le Puzzle reprend au niveau 1, et vos records et votre partie sauvegardée de Puzzle sont effacés.</string>
   <string name="reset_confirm_button">Réinitialiser</string>
@@ -222,6 +234,8 @@
   <string name="hs_none">Pas encore de scores</string>
   <string name="hs_best_ingame">Record : %1$d tirs · %2$s · %3$s</string>
   <string name="opt_show_best">Record</string>
+  <string name="opt_demo">Mode démo</string>
+  <string name="demo_label">Démo · touche pour jouer</string>
   <string name="resume">Reprendre</string>
   <string name="quit">Quitter</string>
   <string name="hs_best_arcade">Record : %1$s · %2$s</string>

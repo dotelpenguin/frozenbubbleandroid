@@ -207,6 +207,18 @@
     <item quantity="other">%1$s – %2$d músicas</item>
   </plurals>
   <string name="opt_reset_progress">Zerar progresso</string>
+  <string name="opt_backup_menu">Backup</string>
+  <string name="opt_no_file_picker">Nenhum seletor de arquivos está disponível neste dispositivo.</string>
+  <string name="opt_backup">Fazer backup…</string>
+  <string name="opt_restore">Restaurar…</string>
+  <string name="backup_done">Backup salvo.</string>
+  <string name="backup_failed">Não foi possível salvar o backup.</string>
+  <string name="restore_title">Restaurar backup?</string>
+  <string name="restore_message">Substituir o progresso, as estrelas, os recordes, os dados e as opções deste celular pelo backup de %1$s? Não dá para desfazer. Sua pasta de música e os jogos em andamento continuam como estão.</string>
+  <string name="restore_button">Restaurar</string>
+  <string name="backup_restored">Backup restaurado.</string>
+  <string name="restore_bad">Este arquivo não é um backup do Frozen Bubble HD.</string>
+  <string name="restore_failed">Não foi possível restaurar o backup.</string>
   <string name="reset_confirm_title">Zerar o progresso?</string>
   <string name="reset_confirm_message">O Puzzle volta ao nível 1, e seus recordes e seu jogo salvo de Puzzle são apagados.</string>
   <string name="reset_confirm_button">Zerar</string>
@@ -222,6 +234,8 @@
   <string name="hs_none">Nenhum recorde ainda</string>
   <string name="hs_best_ingame">Recorde: %1$d tiros · %2$s · %3$s</string>
   <string name="opt_show_best">Mostrar recorde</string>
+  <string name="opt_demo">Modo demo</string>
+  <string name="demo_label">Demo · toque para jogar</string>
   <string name="resume">Continuar</string>
   <string name="quit">Sair</string>
   <string name="hs_best_arcade">Recorde: %1$s · %2$s</string>

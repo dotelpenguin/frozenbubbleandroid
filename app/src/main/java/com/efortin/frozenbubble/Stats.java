@@ -26,7 +26,8 @@ import android.content.SharedPreferences;
 public final class Stats {
   private Stats() {}
 
-  private static final String FILE = "stats";
+  /** The counters' settings file (also in backups). */
+  public static final String FILE = "stats";
 
   /* Counters. */
   public static final String PUZZLE_WON   = "puzzle_won";
@@ -57,6 +58,8 @@ public final class Stats {
   private static Context           sContext = null;
   private static Map<String, Long> sValues  = null;
   private static boolean           sDirty   = false;
+  /** While a demo game plays (see DemoMode), nothing is counted. */
+  private static volatile boolean  sSuspended = false;
 
   /** Call once from each screen before use (keeps the app context). */
   public static synchronized void init(Context context) {
@@ -83,6 +86,9 @@ public final class Stats {
 
   /** Add to a counter. */
   public static synchronized void add(String key, long n) {
+    if (sSuspended) {
+      return;
+    }
     load();
     if ((sValues == null) || (n == 0)) {
       return;
@@ -94,6 +100,9 @@ public final class Stats {
 
   /** Keep the larger of a best and a new value. */
   public static synchronized void best(String key, long n) {
+    if (sSuspended) {
+      return;
+    }
     load();
     if (sValues == null) {
       return;
@@ -130,6 +139,18 @@ public final class Stats {
     }
     e.apply();
     sDirty = false;
+  }
+
+  /** Stop (or start again) counting, for the demo game. */
+  public static void setSuspended(boolean suspended) {
+    sSuspended = suspended;
+  }
+
+  /** Read the counters again from storage (after a backup is restored). */
+  public static synchronized void reload() {
+    sValues = null;
+    sDirty  = false;
+    load();
   }
 
   /** Start again from zero (High Scores > Stats > Reset Stats). */

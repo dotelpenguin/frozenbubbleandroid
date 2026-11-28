@@ -1112,6 +1112,7 @@ public class GameView extends SurfaceView
       mLauncher         = res.getDrawable(art(R.drawable.launcher_hd, R.drawable.launcher),
                                           null);
       mSoundManager     = new SoundManager(mContext);
+      mSoundManager.setMuted(mDemo);
 
       /*
        * Load game sound effects.
@@ -1128,16 +1129,21 @@ public class GameView extends SurfaceView
       mSoundManager.loadSound("whip",          R.raw.whip         );
 
       if (arcadeGame) {
-        mHighScoreManager =
+        // The demo game keeps no scores.
+        mHighScoreManager = mDemo ? null :
             new HighscoreManager(getContext(),
                                  HighscoreManager.ARCADE_DATABASE_NAME);
         mLevelManager = new LevelManager(System.currentTimeMillis(),
                                          FrozenBubble.getDifficulty());
       }
       else {
-        // The Daily Puzzle keeps its own scores (see DailyPuzzle), not
-        // the pack's.
-        mHighScoreManager = (FrozenBubble.dailyDate != null) ? null :
+        // The Daily Puzzle keeps its own scores (see DailyPuzzle), and
+        // levels from a level editor keep none: neither may save into the
+        // current pack's best scores (they used to, under the same level
+        // numbers, showing stars for levels never played).
+        mCustomLevels = (customLevels != null);
+        mHighScoreManager =
+            ((FrozenBubble.dailyDate != null) || mCustomLevels) ? null :
             new HighscoreManager(getContext(),
                 com.efortin.frozenbubble.LevelPacks.dbName(
                     com.efortin.frozenbubble.LevelPacks.current(mContext)));
@@ -2300,6 +2306,9 @@ public class GameView extends SurfaceView
     }
 
     /** Play the pack again from level 1 (after "Pack Complete!"). */
+    /** Playing levels from a level editor (not a pack). */
+    private boolean mCustomLevels = false;
+
     /** A Puzzle level just won, for its stars and stats. */
     public volatile com.efortin.frozenbubble.LevelResult lastLevelResult = null;
     /** Whether that level was the pack's last. */
@@ -2333,9 +2342,13 @@ public class GameView extends SurfaceView
           // No scores to compare with.
         }
       }
-      String pack = com.efortin.frozenbubble.LevelPacks.current(mContext);
-      int[]  pars = com.efortin.frozenbubble.LevelPacks.pars(mContext, pack);
-      int    par  = (level < pars.length) ? pars[level] : 0;
+      // A level editor's levels have no par (the pack's would be wrong).
+      int par = 0;
+      if (!mCustomLevels) {
+        String pack = com.efortin.frozenbubble.LevelPacks.current(mContext);
+        int[]  pars = com.efortin.frozenbubble.LevelPacks.pars(mContext, pack);
+        par = (level < pars.length) ? pars[level] : 0;
+      }
       return new com.efortin.frozenbubble.LevelResult(level, shots, time,
                                                       par, best, newBest);
     }
@@ -3202,6 +3215,14 @@ public class GameView extends SurfaceView
         mOpponent.stopThread();
         mOpponent = null;
       }
+      if (mDemo) {
+        // The demo: the Expert CPU plays the one game.
+        mDemoOverAt = 0;
+        mOpponent = new ComputerAI(mFrozenGame1, mPlayer1,
+            org.gsanson.frozenbubble.Freile.SKILL_EXPERT);
+        mOpponent.start();
+        return;
+      }
       if ((numPlayers > 1) && mRemoteInput.isCPU) {
         int skill = ComputerAI.getSkill(mContext);
         if (mRemoteInput.playerID == VirtualInput.PLAYER2)
@@ -3393,6 +3414,25 @@ public class GameView extends SurfaceView
                                               touchY,
                                               actionToucheFireATS,
                                               touchDxATS);
+
+      if (mDemo) {
+        // Ready for the CPU's next move.  A finished game stays on
+        // screen for a moment, then the next one starts.
+        if (mOpponent != null) {
+          mOpponent.clearAction();
+        }
+        if (mFrozenGame1.getGameResult() == gameEnum.PLAYING) {
+          mDemoOverAt = 0;
+        }
+        else if (mDemoOverAt == 0) {
+          mDemoOverAt = System.currentTimeMillis();
+        }
+        else if ((System.currentTimeMillis() - mDemoOverAt) >=
+                 com.efortin.frozenbubble.DemoMode.GAME_OVER_MS) {
+          nextLevel();
+        }
+        return;
+      }
 
       if (numPlayers > 1) {
         synchronized(input2Lock) {
@@ -3652,6 +3692,30 @@ public class GameView extends SurfaceView
    * or distributed over various network types.
    * @param arcadeGame - arcade game mode flag.
    */
+  /** Demo mode: the CPU plays Arcade behind the menu (see DemoMode). */
+  private boolean mDemo = false;
+  /** When the demo's game ended (0 while it plays). */
+  private long    mDemoOverAt = 0;
+
+  /**
+   * The demo game: Arcade, played by the Expert CPU, with no sound,
+   * scores or saving.  It never takes focus, so the menu keeps it.
+   * Start it with startDemo(); stop it with cleanUp().
+   */
+  public GameView(Context context, boolean demo) {
+    super(context);
+    mDemo = demo;
+    init(context, 1, (int) VirtualInput.PLAYER1, FrozenBubble.HUMAN,
+         FrozenBubble.LOCALE_LOCAL, true, null, 0);
+    setFocusable(false);
+    setFocusableInTouchMode(false);
+  }
+
+  /** Start the demo game playing. */
+  public void startDemo() {
+    mGameThread.setState(stateEnum.RUNNING);
+  }
+
   public GameView(Context context,
                   int numPlayers,
                   int myPlayerId,

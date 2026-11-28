@@ -200,6 +200,18 @@
     <item quantity="other">%1$s – %2$d 首歌曲</item>
   </plurals>
   <string name="opt_reset_progress">重置关卡进度</string>
+  <string name="opt_backup_menu">备份</string>
+  <string name="opt_no_file_picker">此设备上没有可用的文件选择器。</string>
+  <string name="opt_backup">备份…</string>
+  <string name="opt_restore">恢复…</string>
+  <string name="backup_done">备份已保存。</string>
+  <string name="backup_failed">无法保存备份。</string>
+  <string name="restore_title">恢复备份？</string>
+  <string name="restore_message">用 %1$s 的备份替换这台手机上的进度、星星、最佳成绩、统计和选项？此操作无法撤销。你的音乐文件夹和进行中的游戏保持不变。</string>
+  <string name="restore_button">恢复</string>
+  <string name="backup_restored">备份已恢复。</string>
+  <string name="restore_bad">此文件不是 Frozen Bubble HD 的备份。</string>
+  <string name="restore_failed">无法恢复备份。</string>
   <string name="reset_confirm_title">重置关卡进度？</string>
   <string name="reset_confirm_message">解谜将回到第 1 关，并清除你的解谜最佳成绩和已保存的解谜游戏。</string>
   <string name="reset_confirm_button">重置</string>
@@ -215,6 +227,8 @@
   <string name="hs_none">暂无记录</string>
   <string name="hs_best_ingame">最佳：%1$d 发 · %2$s · %3$s</string>
   <string name="opt_show_best">显示最佳成绩</string>
+  <string name="opt_demo">演示模式</string>
+  <string name="demo_label">演示 · 点按开始游戏</string>
   <string name="resume">继续</string>
   <string name="quit">退出</string>
   <string name="hs_best_arcade">最佳：%1$s · %2$s</string>

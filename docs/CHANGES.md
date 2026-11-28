@@ -12,7 +12,8 @@ Everything below was added from October 2026 onwards.  To see it all in git:
 Version: the original was 4.4 (code 54); Frozen Bubble HD starts again at
 **1.0 (code 1)**, as a new app; 1.1 (code 2) adds AdLib (.rol) songs; 1.2 (code 3) adds the frozen
 Arcade row, Pack Complete, Help & About and Stats; 1.3 (code 4) adds
-the Daily Puzzle, stars, Level cleared!, Beat Pulse and the new menus.  The app is now
+the Daily Puzzle, stars, Level cleared!, Beat Pulse and the new menus; 1.4 (code 5)
+adds Demo mode and Back Up / Restore.  The app is now
 **Frozen Bubble HD**, with its own application ID,
 `io.github.dotelpenguin.frozenbubblehd` (was `org.jfedor.frozenbubble`),
 so it installs beside the original rather than over it.  It starts with
@@ -217,6 +218,17 @@ Java packages keep their original names (the Gradle `namespace`).
   the details, a NEW BEST burst and applause, and Play Again / Quit
   buttons, in place of the old high score screen.
 
+## Demo mode
+
+- After 30 seconds with nothing touched on the main menu, the **Expert
+  CPU plays Arcade behind the menu**, dimmed, with "Demo · tap to play"
+  at the top.  Any touch, key or controller input stops it (that input
+  does nothing else), as does leaving the screen.
+- A demo game never saves, keeps no scores, doesn't count in Stats,
+  plays no sound effects and doesn't vibrate; the menu music carries on.
+  The next game starts by itself 3 seconds after one ends.
+- Not in Battery Saver.  Options › Gameplay › Demo Mode turns it off.
+
 ## 2 Player
 
 - **Vs CPU** with four skill levels: Easy, Normal, Hard, Expert.
@@ -245,6 +257,20 @@ Java packages keep their original names (the Gradle `namespace`).
   clears them (scores and level progress are kept).
 - The scores database gained a points column (version 2); old Arcade
   scores, which counted something different, were cleared.
+- **Back Up… / Restore…** (Options › Backup, from the main menu):
+  one `.fbhd` file, saved and opened with Android's file picker (no
+  permissions; Restore lists only plain binary files, as Android can't
+  filter by name), holding every pack's progress and stars, all best
+  scores (Puzzle, Arcade, Vs CPU), Stats, the Daily Puzzle's results and
+  streak, the Options and the player name.  Restore checks the file,
+  asks (showing the backup's date), replaces the phone's data and
+  restarts the menus.  Games in progress and the music folder stay as
+  they are.
+- **Android's automatic backup** keeps the same data and leaves out
+  games in progress; a music folder the phone hasn't granted is ignored.
+- Levels played from a **level editor** no longer save into the current
+  pack's best scores (they used to, under the same level numbers,
+  showing stars for levels never played), and have no par.
 
 ## Tools
 

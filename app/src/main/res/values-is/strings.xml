@@ -205,6 +205,18 @@
     <item quantity="other">%1$s – %2$d lög</item>
   </plurals>
   <string name="opt_reset_progress">Endurstilla</string>
+  <string name="opt_backup_menu">Afritun</string>
+  <string name="opt_no_file_picker">Enginn skráaveljari er tiltækur í þessu tæki.</string>
+  <string name="opt_backup">Taka afrit…</string>
+  <string name="opt_restore">Endurheimta…</string>
+  <string name="backup_done">Afrit vistað.</string>
+  <string name="backup_failed">Ekki tókst að vista afritið.</string>
+  <string name="restore_title">Endurheimta afrit?</string>
+  <string name="restore_message">Skipta út framvindu, stjörnum, metum, tölfræði og stillingum í þessum síma fyrir afritið frá %1$s? Það er ekki hægt að afturkalla. Tónlistarmappan og leikir í gangi haldast óbreytt.</string>
+  <string name="restore_button">Endurheimta</string>
+  <string name="backup_restored">Afrit endurheimt.</string>
+  <string name="restore_bad">Þessi skrá er ekki Frozen Bubble HD afrit.</string>
+  <string name="restore_failed">Ekki tókst að endurheimta afritið.</string>
   <string name="reset_confirm_title">Endurstilla framvindu?</string>
   <string name="reset_confirm_message">Þrautir byrja aftur á borði 1, og bestu stig og vistaður leikur í Þrautum eyðast.</string>
   <string name="reset_confirm_button">Endurstilla</string>
@@ -220,6 +232,8 @@
   <string name="hs_none">Engin stig enn</string>
   <string name="hs_best_ingame">Met: %1$d skot · %2$s · %3$s</string>
   <string name="opt_show_best">Sýna met</string>
+  <string name="opt_demo">Sýnishamur</string>
+  <string name="demo_label">Sýnishorn · ýttu til að spila</string>
   <string name="resume">Halda áfram</string>
   <string name="quit">Hætta</string>
   <string name="hs_best_arcade">Met: %1$s · %2$s</string>
