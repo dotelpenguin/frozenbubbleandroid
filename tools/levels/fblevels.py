@@ -24,7 +24,8 @@ def parse_file(path):
     for line in open(path, encoding="utf-8").read().replace("\r", "").split("\n"):
         s = line.strip()
         if s.startswith("#"):
-            if s[1:].strip() and not s[1:].strip().startswith("name:") and not cur:
+            if (s[1:].strip() and not s[1:].strip().startswith("name:") and
+                    not s[1:].strip().startswith("level:") and not cur):
                 name = s[1:].strip()
             continue
         toks = s.split()

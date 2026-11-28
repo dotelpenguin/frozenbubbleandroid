@@ -31,6 +31,10 @@ line separates levels.  Lines starting with `#` are comments; a
 Every bubble must hang from the top row through its neighbours, or it
 falls as soon as the level starts.
 
+A `# level: par=N` line just before a level sets its **par**: the shots
+for 3 stars in Choose Level (par or better: 3 stars; up to par + 50%:
+2; more: 1).  A level with no par shows no stars.
+
 ## Adding a pack
 
 1. Add `app/src/main/assets/packs/NN_id.txt`.  `NN` sets the order in
@@ -53,6 +57,11 @@ changes are needed.
   the top, filled with same-colour patches), keeps only levels whose
   complexity suits the pack, and orders them easiest first.  A fixed
   seed makes the same pack every time.
+- `par.py <pack.txt> [--write]`: works out each level's par by playing
+  it many times with random colours (a player that sees the next bubble,
+  may swap, and aims perfectly; par is its median shots plus a quarter,
+  at least 3).  `--write` puts the pars into the file.  `generate.py`
+  and `make_pack.py` run it on the packs they write.
 - `make_pack.py <src.txt> <out.txt> "Name" [preview.jpg]`: checks and
   orders hand-drawn levels.  The source uses `## Name` headings and
   compact rows (`.` for empty, odd rows with a leading space); a

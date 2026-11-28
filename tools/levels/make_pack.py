@@ -8,6 +8,7 @@ the busiest by the complexity estimate.
 """
 import sys
 import fblevels as fb
+import par
 
 
 def read_src(path):
@@ -59,6 +60,9 @@ def main(src, out, title, preview=None):
                   notes=["Picture levels, simplest first.",
                          "Made with tools/levels/make_pack.py from pictures_src.txt."],
                   names=[n for n, _ in items])
+    # Each level's par (shots for 3 stars), worked out by par.py.
+    par.write_pars(out, [par.par(rows, seed=1000 + i)[0]
+                         for i, rows in enumerate(fb.parse_file(out)[0])])
     if preview:
         fb.render_sheet([r for _, r in items], preview,
                         titles=[f"{i + 1}. {n}" for i, (n, _) in enumerate(items)])

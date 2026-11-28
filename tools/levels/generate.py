@@ -17,6 +17,7 @@ import random
 import sys
 
 import fblevels as fb
+import par
 
 PACKS = {
     # colours, patch sizes, complexity range, max one-shot share, depth
@@ -158,6 +159,9 @@ def main(which, out, preview=None):
                   notes=[f"{cfg['title']} levels, made by tools/levels/generate.py "
                          f"{which} (seed {cfg['seed']}).",
                          "Easiest first.  Edit freely: the game only reads the levels."])
+    # Each level's par (shots for 3 stars), worked out by par.py.
+    par.write_pars(out, [par.par(rows, seed=1000 + i)[0]
+                         for i, rows in enumerate(fb.parse_file(out)[0])])
     if preview:
         fb.render_sheet([c[0] for c in chosen], preview,
                         titles=[f"{i + 1}  ({c[1]['complexity']})"
