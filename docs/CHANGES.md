@@ -66,6 +66,14 @@ Java packages keep their original names (the Gradle `namespace`).
 - **Effects** (Options > Effects, each on or off): pop sparkles,
   falling fade, impact wobble, screen shake, shot trail, aiming guide,
   vibration.  The drawing effects need GPU Rendering.
+- **Beat Pulse** (an effect, on by default): the bubbles swell gently
+  together on the song's low bass hits (bass drum, deep bass notes),
+  found in the sound itself, so every kind of song, AdLib too.  Timed
+  as heard: shifted by the audio delay.  Off when the music is off.
+  Hold Beat Pulse in Effects for its own menu: Strength (Subtle,
+  Normal, Strong), Pulses (Fewer, Normal, More) and Timing (±150 ms).
+  Bluetooth headphones' extra delay is allowed for automatically, and
+  it starts off when Android's "Remove animations" is on.
 - The pause button is at the bottom right, on the igloo (at the bottom
   left the level sign and score hid it).
 - In-game score in a crisp outlined font on a wooden sign, with
@@ -75,15 +83,23 @@ Java packages keep their original names (the Gradle `namespace`).
 
 - **First start setup**: language, player name, and the Bluetooth
   permission.
-- **Home screen**: Arcade, Puzzle, 2 Player (Local, Vs CPU, Wi-Fi,
-  Bluetooth), High Scores, Options, Help, Exit.  A mode with a saved
+- **Home screen**, in two columns: Arcade and 2 Player (Local, Vs CPU,
+  Wi-Fi, Bluetooth), Puzzle and Daily Puzzle, High Scores and Help,
+  Options and Exit.  A mode with a saved
   game asks to resume it or start a new one.  The phone's Back key goes
   back a page.
 - **Help**: a scrolling page over a blurred home screen picture: how to
-  play (with the game's buttons), each mode, Arcade scoring, 2 Player,
+  play (with the game's buttons), each mode (stars in Puzzle, the Daily
+  Puzzle), Arcade scoring, 2 Player,
   High Scores, the options, My Music, saving, and About (version,
   authors, licence, source code link) with the Credits.  Translated into
   all seven languages.
+- **Options and the in-game menu** in two columns, like the home menu;
+  each settings menu (Audio, Display, Controls, Gameplay, Effects,
+  Language, Beat Pulse) is a panel with a row per setting: a switch for
+  on/off settings, the value on the right for the others, notes in
+  small text under the name.  Holding a row does its extra action
+  (Beat Pulse: its own menu, with a live preview).
 - **Options** (home screen): Audio (music, sound effects, My Music and
   its folder), Display (full screen, GPU rendering, original art,
   colour-blind), Controls (aim & shoot / tap to shoot / rotate & shoot,
@@ -131,6 +147,9 @@ Java packages keep their original names (the Gradle `namespace`).
   is rescanned in the background, so starting a level no longer stalls
   the game for a moment (with a big folder it could stall for a second
   or more).
+- The menu music **keeps playing** in Help & About and Options (it
+  used to stop each time one opened); it pauses when the app leaves
+  the screen, and Credits still plays its own song.
 
 ## Puzzle
 
@@ -142,12 +161,41 @@ Java packages keep their original names (the Gradle `namespace`).
   Medium (30), Hard (30) and Pictures (24 pixel-art levels).  The
   ◀ ▶ arrows under the title switch packs.  Each pack keeps its own progress
   and best scores.  See [LEVEL_PACKS.md](LEVEL_PACKS.md).
-- Winning a level goes straight to the next one (no score screen in
-  between).  Finishing a pack, any pack, shows **Pack Complete!** with
-  Next Pack, Play Again, Choose Level and Quit (the credits no longer
-  play after the Original pack; they are in Options).
+- Winning a level shows **Level cleared!** (instead of the old winner
+  panel that waited for a tap): the stars won (popping in
+  one by one), the shots, par and time, and the level's best (with
+  "New best score!" when it is), then Next Level, Play Again (for more
+  stars) and Quit.  After a pack's last level, Continue shows **Pack
+  Complete!** (Next Pack, Play Again, Choose Level and Quit; the credits
+  no longer play after the Original pack; they are in Options).
 - **Reset Progress** in Options.
 - Fixed: a crash after the last level of a pack.
+- Choose Level shows each completed level's **best score** under its
+  bubble ("14 shots"), 15 levels to a page.
+- **Stars**: 1 to 3 stars per completed level, for the shots against
+  the level's par (par or better: 3; up to par + 50%: 2), under each
+  level in Choose Level, with the pack's total by its name.  Pars for
+  the built-in packs come from `tools/levels/par.py`.  Levels already
+  cleared get their stars from their best scores.
+- **Tap the sign to swap**: tapping the "1 UP" sign at the top swaps
+  bubbles, like tapping the next bubble, for one-handed play.  Also
+  Arcade's score sign, Vs CPU and Wi-Fi / Bluetooth games (your own
+  sign); not in local 2 Player, where two people share the phone.
+
+## Daily Puzzle
+
+- **One new level a day**, the same on every phone, made on the phone
+  from the date (no internet), the way the Easy, Medium and Hard packs
+  are made.  Monday is easy and the week gets harder up to Sunday.
+- A **Daily Puzzle** button on the home screen, with a badge on its
+  corner: a yellow bubble with today's date while today's puzzle is
+  waiting, a green check once it is solved.  Solving it shows the shots, the day's best and
+  the **streak** (days in a row); Play Again tries for fewer shots.  A
+  missed day stays missed: there is no catching up.
+- Stats: puzzles solved, the current streak and the best streak.
+- The generator (`DailyPuzzle.java`) uses its own random numbers, so a
+  date gives the same level in every version: changing the generator
+  changes every day's level.
 
 ## Arcade
 

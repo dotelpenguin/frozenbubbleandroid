@@ -128,13 +128,34 @@
   <string name="cheat_on">All levels unlocked</string>
   <string name="cheat_off">Levels locked again</string>
   <string name="level_select_page">Page %1$d of %2$d</string>
-  <string name="level_select_best">Level %1$d – best: %2$d shots, %3$s (%4$s)</string>
-  <string name="level_select_not_done">Level %1$d – not completed yet</string>
+  <!-- Under each level in Choose Level: its best score. -->
+  <plurals name="level_select_cell_shots">
+    <item quantity="one">%d shot</item>
+    <item quantity="other">%d shots</item>
+  </plurals>
+  <string name="level_select_pack_stars">%1$d / %2$d ★</string>
+  <plurals name="level_select_stars_desc">
+    <item quantity="one">%d star</item>
+    <item quantity="other">%d stars</item>
+  </plurals>
   <string name="fx_pop">Pop Sparkles</string>
   <string name="fx_fade">Falling Fade</string>
   <string name="fx_wobble">Impact Wobble</string>
   <string name="fx_shake">Screen Shake</string>
   <string name="fx_trail">Shot Trail</string>
+  <string name="fx_beat">Beat Pulse</string>
+  <string name="fx_hold_hint">Hold for settings</string>
+  <string name="fx_beat_strength">Strength</string>
+  <string name="fx_subtle">Subtle</string>
+  <string name="fx_normal">Normal</string>
+  <string name="fx_strong">Strong</string>
+  <string name="fx_beat_pulses">Pulses</string>
+  <string name="fx_fewer">Fewer</string>
+  <string name="fx_more">More</string>
+  <string name="fx_beat_timing">Timing</string>
+  <string name="fx_beat_timing_value" formatted="true">%1$+d ms</string>
+  <string name="fx_beat_timing_help">Pulses early? Move right. Late? Move left. Bluetooth headphones are allowed for automatically.</string>
+  <string name="fx_preview_no_music">Music is off: turn it on to see the pulse.</string>
   <string name="fx_guide">Aiming Guide</string>
   <string name="fx_vibrate">Vibration</string>
   <string name="opt_compressor">2P Compressor</string>
@@ -213,7 +234,6 @@
   <string name="pack_title_level">%1$s – Level %2$d</string>
   <string name="pack_caption">Level Pack</string>
   <string name="restart_level">Restart Level</string>
-  <string name="level_select_tap">Tap a level to play</string>
   <string name="game_over">Game Over</string>
   <string name="sum_new_best">New best score!</string>
   <string name="sum_rank">#%1$d on the leaderboard</string>
@@ -224,4 +244,22 @@
   <string name="sum_shots">Shots</string>
   <string name="sum_time">Time</string>
   <string name="play_again">Play Again</string>
+  <!-- Level cleared, the Daily Puzzle. -->
+  <string name="level_done">Level %1$d cleared!</string>
+  <string name="next_level">Next Level</string>
+  <string name="level_continue">Continue</string>
+  <string name="sum_par">Par</string>
+  <string name="sum_best">Best</string>
+  <string name="home_daily">Daily Puzzle</string>
+  <string name="home_daily_new">Daily Puzzle, not solved today</string>
+  <string name="home_daily_done">Daily Puzzle, solved today</string>
+  <string name="daily_done">Daily Puzzle solved!</string>
+  <string name="daily_best_today">Best today: %1$s</string>
+  <string name="st_daily_solved">Solved</string>
+  <string name="st_daily_streak">Streak (days)</string>
+  <string name="st_daily_best_streak">Best streak</string>
+  <plurals name="daily_streak_days">
+    <item quantity="one">%d day in a row</item>
+    <item quantity="other">%d days in a row</item>
+  </plurals>
 </resources>

@@ -689,6 +689,19 @@ public class BubbleSprite extends Sprite {
       }
     }
 
+    // Beat pulse: bubbles stuck in place swell a little on the song's
+    // bass hits, all together.
+    float swell = 1f;
+    if (fixed && !dropping && !released) {
+      swell = (float) (1. + Effects.BEAT_BUBBLE_SWELL * Effects.bassPush());
+    }
+    boolean scaled = swell > 1.0005f;
+    if (scaled) {
+      c.save();
+      c.scale(swell, swell, (float) ((x + 16) * scale + dx),
+                            (float) ((y + 16) * scale + dy));
+    }
+
     if (blink && bubbleFace != frozenFace) {
       drawImageAlpha(bubbleBlink, x, y, c, scale, dx, dy, alpha);
     }
@@ -701,6 +714,10 @@ public class BubbleSprite extends Sprite {
     }
 
     paintIce(c, x, y, scale, dx, dy, alpha);
+
+    if (scaled) {
+      c.restore();
+    }
   }
 
   /**

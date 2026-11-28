@@ -94,6 +94,8 @@ public class HelpActivity extends Activity {
     column.addView(play);
     column.addView(section(R.drawable.bubble_4_hd, R.string.help_puzzle_t,
                            R.string.help_puzzle));
+    column.addView(section(R.drawable.bubble_5_hd, R.string.help_daily_t,
+                           R.string.help_daily));
     column.addView(section(R.drawable.bubble_6_hd, R.string.help_arcade_t,
                            R.string.help_arcade));
     column.addView(section(R.drawable.bubble_5_hd, R.string.help_scoring_t,

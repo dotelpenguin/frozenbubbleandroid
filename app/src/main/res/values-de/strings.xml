@@ -127,13 +127,34 @@
   <string name="cheat_on">Alle Level freigeschaltet</string>
   <string name="cheat_off">Level wieder gesperrt</string>
   <string name="level_select_page">Seite %1$d von %2$d</string>
-  <string name="level_select_best">Level %1$d – Bestwert: %2$d Schüsse, %3$s (%4$s)</string>
-  <string name="level_select_not_done">Level %1$d – noch nicht geschafft</string>
+  <!-- Under each level in Choose Level: its best score. -->
+  <plurals name="level_select_cell_shots">
+    <item quantity="one">%d Schuss</item>
+    <item quantity="other">%d Schüsse</item>
+  </plurals>
+  <string name="level_select_pack_stars">%1$d / %2$d ★</string>
+  <plurals name="level_select_stars_desc">
+    <item quantity="one">%d Stern</item>
+    <item quantity="other">%d Sterne</item>
+  </plurals>
   <string name="fx_pop">Platz-Funken</string>
   <string name="fx_fade">Ausblenden</string>
   <string name="fx_wobble">Aufprall</string>
   <string name="fx_shake">Wackeln</string>
   <string name="fx_trail">Schussspur</string>
+  <string name="fx_beat">Im Takt</string>
+  <string name="fx_hold_hint">Halten für Einstellungen</string>
+  <string name="fx_beat_strength">Stärke</string>
+  <string name="fx_subtle">Dezent</string>
+  <string name="fx_normal">Normal</string>
+  <string name="fx_strong">Stark</string>
+  <string name="fx_beat_pulses">Pulse</string>
+  <string name="fx_fewer">Weniger</string>
+  <string name="fx_more">Mehr</string>
+  <string name="fx_beat_timing">Timing</string>
+  <string name="fx_beat_timing_value" formatted="true">%1$+d ms</string>
+  <string name="fx_beat_timing_help">Pulse zu früh? Nach rechts. Zu spät? Nach links. Bluetooth-Kopfhörer werden automatisch berücksichtigt.</string>
+  <string name="fx_preview_no_music">Die Musik ist aus: Schalte sie ein, um die Pulse zu sehen.</string>
   <string name="fx_guide">Zielhilfe</string>
   <string name="fx_vibrate">Vibration</string>
   <string name="opt_compressor">Presse (2P)</string>
@@ -212,7 +233,6 @@
   <string name="pack_title_level">%1$s – Level %2$d</string>
   <string name="pack_caption">Level-Paket</string>
   <string name="restart_level">Level neu starten</string>
-  <string name="level_select_tap">Tippe auf ein Level, um es zu spielen</string>
   <string name="game_over">Spiel vorbei</string>
   <string name="sum_new_best">Neuer Rekord!</string>
   <string name="sum_rank">Platz %1$d der Bestenliste</string>
@@ -223,4 +243,22 @@
   <string name="sum_shots">Schüsse</string>
   <string name="sum_time">Zeit</string>
   <string name="play_again">Nochmal spielen</string>
+  <!-- Level cleared, the Daily Puzzle. -->
+  <string name="level_done">Level %1$d geschafft!</string>
+  <string name="next_level">Nächstes Level</string>
+  <string name="level_continue">Weiter</string>
+  <string name="sum_par">Par</string>
+  <string name="sum_best">Bestwert</string>
+  <string name="home_daily">Tagesrätsel</string>
+  <string name="home_daily_new">Tagesrätsel, heute noch nicht gelöst</string>
+  <string name="home_daily_done">Tagesrätsel, heute gelöst</string>
+  <string name="daily_done">Tagesrätsel gelöst!</string>
+  <string name="daily_best_today">Bestwert heute: %1$s</string>
+  <string name="st_daily_solved">Gelöst</string>
+  <string name="st_daily_streak">Serie (Tage)</string>
+  <string name="st_daily_best_streak">Beste Serie</string>
+  <plurals name="daily_streak_days">
+    <item quantity="one">%d Tag in Folge</item>
+    <item quantity="other">%d Tage in Folge</item>
+  </plurals>
 </resources>

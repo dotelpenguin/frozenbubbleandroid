@@ -127,13 +127,34 @@
   <string name="cheat_on">Öll borð opnuð</string>
   <string name="cheat_off">Borðum læst aftur</string>
   <string name="level_select_page">Síða %1$d af %2$d</string>
-  <string name="level_select_best">Borð %1$d – best: %2$d skot, %3$s (%4$s)</string>
-  <string name="level_select_not_done">Borð %1$d – ekki lokið enn</string>
+  <!-- Under each level in Choose Level: its best score. -->
+  <plurals name="level_select_cell_shots">
+    <item quantity="one">%d skot</item>
+    <item quantity="other">%d skot</item>
+  </plurals>
+  <string name="level_select_pack_stars">%1$d / %2$d ★</string>
+  <plurals name="level_select_stars_desc">
+    <item quantity="one">%d stjarna</item>
+    <item quantity="other">%d stjörnur</item>
+  </plurals>
   <string name="fx_pop">Neistar</string>
   <string name="fx_fade">Dofna við fall</string>
   <string name="fx_wobble">Hnykkur</string>
   <string name="fx_shake">Skjáhristingur</string>
   <string name="fx_trail">Skotslóð</string>
+  <string name="fx_beat">Í takt</string>
+  <string name="fx_hold_hint">Haltu inni fyrir stillingar</string>
+  <string name="fx_beat_strength">Styrkur</string>
+  <string name="fx_subtle">Lítill</string>
+  <string name="fx_normal">Venjulegur</string>
+  <string name="fx_strong">Mikill</string>
+  <string name="fx_beat_pulses">Slög</string>
+  <string name="fx_fewer">Færri</string>
+  <string name="fx_more">Fleiri</string>
+  <string name="fx_beat_timing">Tímasetning</string>
+  <string name="fx_beat_timing_value" formatted="true">%1$+d ms</string>
+  <string name="fx_beat_timing_help">Slögin of snemma? Færðu til hægri. Of seint? Til vinstri. Tekið er sjálfkrafa tillit til Bluetooth-heyrnartóla.</string>
+  <string name="fx_preview_no_music">Slökkt er á tónlist: kveiktu á henni til að sjá slögin.</string>
   <string name="fx_guide">Miðunarlína</string>
   <string name="fx_vibrate">Titringur</string>
   <string name="opt_compressor">Þjappa (2 leikm.)</string>
@@ -212,7 +233,6 @@
   <string name="pack_title_level">%1$s – Borð %2$d</string>
   <string name="pack_caption">Borðapakki</string>
   <string name="restart_level">Byrja borðið aftur</string>
-  <string name="level_select_tap">Ýttu á borð til að spila það</string>
   <string name="game_over">Leik lokið</string>
   <string name="sum_new_best">Nýtt met!</string>
   <string name="sum_rank">Sæti %1$d á stigatöflunni</string>
@@ -223,4 +243,22 @@
   <string name="sum_shots">Skot</string>
   <string name="sum_time">Tími</string>
   <string name="play_again">Spila aftur</string>
+  <!-- Level cleared, the Daily Puzzle. -->
+  <string name="level_done">Borð %1$d klárað!</string>
+  <string name="next_level">Næsta borð</string>
+  <string name="level_continue">Áfram</string>
+  <string name="sum_par">Par</string>
+  <string name="sum_best">Best</string>
+  <string name="home_daily">Þraut dagsins</string>
+  <string name="home_daily_new">Þraut dagsins, ekki leyst í dag</string>
+  <string name="home_daily_done">Þraut dagsins, leyst í dag</string>
+  <string name="daily_done">Þraut dagsins leyst!</string>
+  <string name="daily_best_today">Best í dag: %1$s</string>
+  <string name="st_daily_solved">Leystar</string>
+  <string name="st_daily_streak">Lota (dagar)</string>
+  <string name="st_daily_best_streak">Besta lota</string>
+  <plurals name="daily_streak_days">
+    <item quantity="one">%d dagur í röð</item>
+    <item quantity="other">%d dagar í röð</item>
+  </plurals>
 </resources>

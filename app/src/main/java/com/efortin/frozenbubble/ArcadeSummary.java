@@ -50,6 +50,200 @@ public final class ArcadeSummary {
     void applause();
   }
 
+  /** What the game provides to the "Level cleared!" popup. */
+  public interface LevelHost {
+    void nextLevel();
+    /** Play the level again (for more stars). */
+    void playAgain();
+    void quit();
+    void applause();
+  }
+
+  /** What the game provides to the Daily Puzzle's popup. */
+  public interface DailyHost {
+    void playAgain();
+    void quit();
+    void applause();
+  }
+
+  private static final int STAR_ON  = 0xFFFFD34D;
+  private static final int STAR_OFF = 0x66FFFFFF;
+
+  /**
+   * "Level 12 cleared!": the stars won (popping in one by one), then the
+   * shots, par and time, and the level's best; then Next Level (or
+   * Continue, after the pack's last level), Play Again and Quit.
+   */
+  public static View levelComplete(final Activity activity,
+                                   final LevelResult r, boolean packEnd,
+                                   final LevelHost host) {
+    final float dp = activity.getResources().getDisplayMetrics().density;
+    Typeface lg = titleFont(activity);
+
+    LinearLayout root = new LinearLayout(activity);
+    root.setOrientation(LinearLayout.VERTICAL);
+    root.setGravity(Gravity.CENTER_HORIZONTAL);
+    int pad = (int) (8 * dp);
+    root.setPadding(pad, pad, pad, pad);
+
+    root.addView(text(activity,
+        activity.getString(R.string.level_done, r.level + 1),
+        32, lg, 0xFFFFF6E1, 0xFF142864));
+
+    // The stars, with room around them for sparkles.
+    final int stars = r.stars();
+    FrameLayout big = new FrameLayout(activity);
+    final SparkleView sparkles = new SparkleView(activity);
+    int bigW = (int) (260 * dp), bigH = (int) (110 * dp);
+    big.addView(sparkles, new FrameLayout.LayoutParams(bigW, bigH));
+    LinearLayout starRow = row(activity);
+    starRow.setGravity(Gravity.CENTER);
+    final TextView[] starViews = new TextView[3];
+    for (int i = 0; i < 3; i++) {
+      TextView t = text(activity, (i < stars) ? "\u2605" : "\u2606",
+                        (i == 1) ? 72 : 60, Typeface.DEFAULT_BOLD,
+                        (i < stars) ? STAR_ON : STAR_OFF, 0xFF5A2800);
+      t.setPadding((int) (4 * dp), 0, (int) (4 * dp), 0);
+      if (i < stars) {
+        t.setScaleX(0f);
+        t.setScaleY(0f);
+      }
+      starViews[i] = t;
+      starRow.addView(t);
+    }
+    if (stars > 0) {
+      starRow.setContentDescription(activity.getResources().getQuantityString(
+          R.plurals.level_select_stars_desc, stars, stars));
+      big.addView(starRow, new FrameLayout.LayoutParams(bigW, bigH,
+                                                        Gravity.CENTER));
+      root.addView(big, new LinearLayout.LayoutParams(bigW, bigH));
+    }
+
+    final TextView bestText = r.newBest ?
+        text(activity, activity.getString(R.string.sum_new_best), 18, lg,
+             0xFFFFE14D, 0xFF5A2800) : null;
+    if (bestText != null) {
+      bestText.setVisibility(View.INVISIBLE);
+      root.addView(bestText);
+    }
+
+    // Shots, par and time, in small bubbles.
+    LinearLayout row1 = row(activity);
+    row1.addView(stat(activity, R.drawable.bubble_2_hd,
+        Integer.toString(r.shots), R.string.sum_shots, lg));
+    row1.addView(stat(activity, R.drawable.bubble_4_hd,
+        (r.par > 0) ? Integer.toString(r.par) : "–", R.string.sum_par, lg));
+    row1.addView(stat(activity, R.drawable.bubble_8_hd,
+        (r.timeMs > 0) ? HighScores.time(r.timeMs) : "–", R.string.sum_time, lg));
+    root.addView(row1);
+    root.addView(text(activity, activity.getString(R.string.sum_best) + ": " +
+        activity.getResources().getQuantityString(
+            R.plurals.level_select_cell_shots, r.best, r.best),
+        16, Typeface.DEFAULT_BOLD, Color.WHITE, Color.BLACK));
+
+    Button next  = MenuButtons.create(activity,
+        packEnd ? R.string.level_continue : R.string.next_level,
+        v -> host.nextLevel());
+    Button again = MenuButtons.create(activity, R.string.play_again,
+                                      v -> host.playAgain());
+    Button quit  = MenuButtons.create(activity, R.string.quit, v -> host.quit());
+    for (Button b : new Button[] { next, again, quit }) {
+      OptionsMenus.widen(b);
+    }
+    root.addView(MenuButtons.column(activity, next, again, quit));
+
+    // The stars pop in one by one; with 3 stars or a new best, sparkles
+    // (the applause already played when the level was won).
+    final boolean cheer = (stars == 3) || r.newBest;
+    Runnable finish = () -> {
+      if (bestText != null) {
+        bestText.setVisibility(View.VISIBLE);
+        bestText.setScaleX(0f);
+        bestText.setScaleY(0f);
+        bestText.animate().scaleX(1f).scaleY(1f).setDuration(350)
+            .setInterpolator(new OvershootInterpolator(2.5f)).start();
+      }
+      if (cheer) {
+        sparkles.burst();
+      }
+    };
+    if (stars == 0) {
+      root.post(finish);
+    }
+    for (int i = 0; i < stars; i++) {
+      final boolean last = (i == (stars - 1));
+      starViews[i].animate().scaleX(1f).scaleY(1f)
+          .setStartDelay(250 + (i * 280)).setDuration(320)
+          .setInterpolator(new OvershootInterpolator(3f))
+          .withEndAction(last ? finish : null).start();
+    }
+    return root;
+  }
+
+  /**
+   * "Daily Puzzle solved!": the shots in a big bubble, the day's best
+   * and the streak, then Play Again and Quit.
+   */
+  public static View dailyComplete(final Activity activity,
+                                   DailyPuzzle.Result r,
+                                   final DailyHost host) {
+    final float dp = activity.getResources().getDisplayMetrics().density;
+    Typeface lg = titleFont(activity);
+
+    LinearLayout root = new LinearLayout(activity);
+    root.setOrientation(LinearLayout.VERTICAL);
+    root.setGravity(Gravity.CENTER_HORIZONTAL);
+    int pad = (int) (8 * dp);
+    root.setPadding(pad, pad, pad, pad);
+
+    root.addView(text(activity, activity.getString(R.string.daily_done),
+                      32, lg, 0xFFFFF6E1, 0xFF142864));
+
+    FrameLayout big = new FrameLayout(activity);
+    int bigSize = (int) (220 * dp);
+    final SparkleView sparkles = new SparkleView(activity);
+    big.addView(sparkles, new FrameLayout.LayoutParams(bigSize, bigSize));
+    ImageView bubble = new ImageView(activity);
+    bubble.setImageResource(R.drawable.bubble_4_hd);
+    bubble.setScaleType(ImageView.ScaleType.FIT_CENTER);
+    int bubbleSize = (int) (160 * dp);
+    big.addView(bubble, new FrameLayout.LayoutParams(bubbleSize, bubbleSize,
+                                                     Gravity.CENTER));
+    final TextView shots = text(activity,
+        activity.getResources().getQuantityString(
+            R.plurals.level_select_cell_shots, r.shots, r.shots),
+        28, lg, Color.WHITE, 0xFF5A2800);
+    shots.setMaxWidth((int) (140 * dp));
+    big.addView(shots, new FrameLayout.LayoutParams(bubbleSize, bubbleSize,
+                                                    Gravity.CENTER));
+    root.addView(big, new LinearLayout.LayoutParams(bigSize, bigSize));
+
+    root.addView(text(activity, activity.getString(R.string.daily_best_today,
+        activity.getResources().getQuantityString(
+            R.plurals.level_select_cell_shots, r.best, r.best)),
+        16, Typeface.DEFAULT_BOLD, Color.WHITE, Color.BLACK));
+    root.addView(text(activity, activity.getResources().getQuantityString(
+        R.plurals.daily_streak_days, r.streak, r.streak),
+        20, lg, 0xFFFFE14D, 0xFF5A2800));
+
+    Button again = MenuButtons.create(activity, R.string.play_again,
+                                      v -> host.playAgain());
+    Button quit  = MenuButtons.create(activity, R.string.quit, v -> host.quit());
+    OptionsMenus.widen(again);
+    OptionsMenus.widen(quit);
+    root.addView(MenuButtons.column(activity, again, quit));
+
+    shots.setScaleX(0f);
+    shots.setScaleY(0f);
+    shots.animate().scaleX(1f).scaleY(1f).setStartDelay(250).setDuration(400)
+        .setInterpolator(new OvershootInterpolator(2.5f))
+        .withEndAction(() -> {
+          sparkles.burst();
+          host.applause();
+        }).start();
+    return root;
+  }
+
   /** What the game provides to the "Pack Complete!" popup. */
   public interface PackHost {
     void nextPack();

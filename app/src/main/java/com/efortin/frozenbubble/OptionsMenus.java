@@ -140,13 +140,14 @@ public class OptionsMenus {
     default boolean enabled() {
       return true;
     }
-  }
-
-  /** Grey out a button whose setting doesn't apply right now. */
-  private static void applyEnabled(Button button, Item item) {
-    boolean on = item.enabled();
-    button.setEnabled(on);
-    button.setAlpha(on ? 1f : 0.45f);
+    /** What holding the button does (null: nothing). */
+    default Runnable onHold() {
+      return null;
+    }
+    /** On or off for an on/off setting (a switch), else null. */
+    default Boolean checked() {
+      return null;
+    }
   }
 
   private final Activity          activity;
@@ -187,7 +188,7 @@ public class OptionsMenus {
    */
 
   public void showMusicMenu(Runnable onClose) {
-    showMenu(onClose,
+    showMenu(onClose, R.string.opt_music_sound, null,
         toggle(R.string.opt_music, KEY_MUSIC, true, null),
         toggle(R.string.opt_sound, KEY_SOUND, true, null),
         toggle(R.string.opt_my_music, CustomMusic.KEY_ON, false, () -> {
@@ -256,7 +257,7 @@ public class OptionsMenus {
   }
 
   public void showDisplayMenu(Runnable onClose) {
-    showMenu(onClose,
+    showMenu(onClose, R.string.opt_display, null,
         toggle(R.string.opt_fullscreen, KEY_FULLSCREEN, true, null),
         toggle(R.string.opt_gpu, GameView.KEY_GPU_RENDERING, true, nextGameNote()),
         toggle(R.string.opt_original_art, GameView.KEY_ORIGINAL_ART, false,
@@ -268,7 +269,7 @@ public class OptionsMenus {
   public void showControlsMenu(Runnable onClose) {
     final String[] modes =
         activity.getResources().getStringArray(R.array.shoot_mode_array);
-    showMenu(onClose,
+    showMenu(onClose, R.string.opt_controls, null,
         new Item() {
           public String label() {
             int mode = targetMode();
@@ -317,7 +318,7 @@ public class OptionsMenus {
             toast(R.string.reset_done);
           })));
     }
-    showMenu(onClose, items.toArray(new Item[0]));
+    showMenu(onClose, R.string.opt_gameplay, null, items.toArray(new Item[0]));
   }
 
   /**
@@ -432,11 +433,11 @@ public class OptionsMenus {
         }
       };
     }
-    showMenu(onClose, items);
+    showMenu(onClose, R.string.opt_language, null, items);
   }
 
   public void showEffectsMenu(Runnable onClose) {
-    showMenu(onClose,
+    showMenu(onClose, R.string.opt_effects, null,
         // Greyed out (and off) without GPU Rendering, which draws them
         // smoothly.
         toggle(R.string.fx_pop,     Effects.KEY_POP,     Effects.DEF_POP,     null,
@@ -449,6 +450,8 @@ public class OptionsMenus {
                () -> Effects.gpuRendering(activity), R.string.fx_needs_gpu),
         toggle(R.string.fx_trail,   Effects.KEY_TRAIL,   Effects.DEF_TRAIL,   null,
                () -> Effects.gpuRendering(activity), R.string.fx_needs_gpu),
+        // Bubbles pulse with the music; hold it for its own settings.
+        beatPulseItem(),
         // No guide with Point To Shoot: you tap where the shot goes.
         toggle(R.string.fx_guide,   Effects.KEY_GUIDE,   Effects.DEF_GUIDE,   null,
                () -> Effects.aimingUsed(activity), R.string.fx_needs_aiming),
@@ -475,36 +478,103 @@ public class OptionsMenus {
     Toast.makeText(activity, textId, Toast.LENGTH_SHORT).show();
   }
 
-  /**
-   * A see-through popup with one bubble button per item, plus Back.
-   * Tapping an item changes its setting and relabels the buttons; the
-   * popup stays open until Back.
-   */
+  /** A settings popup with no title. */
   private void showMenu(final Runnable onClose, final Item... items) {
+    showMenu(onClose, 0, null, items);
+  }
+
+  /**
+   * A settings popup: its title, then a panel with a row per item, then
+   * Back.  An on/off setting's row has a switch; any other shows its
+   * value on the right.  Tapping a row changes its setting (or opens its
+   * own popup), and the rows update; holding a row does its hold action
+   * (e.g. Beat Pulse's menu).  The popup stays open until Back.
+   * @param titleId - the title (0: none).
+   * @param header - a view shown at the top of the panel (e.g. a
+   * preview), or null.
+   */
+  private void showMenu(final Runnable onClose, final int titleId,
+                        final View header, final Item... items) {
     final AlertDialog dialog = new AlertDialog.Builder(activity).create();
-    final Button[] buttons = new Button[items.length + 1];
-    final Runnable refresh = () -> {
-      for (int i = 0; i < items.length; i++) {
-        buttons[i].setText(items[i].label());
-        applyEnabled(buttons[i], items[i]);
+    final float dp = activity.getResources().getDisplayMetrics().density;
+
+    final LinearLayout panel = new LinearLayout(activity);
+    panel.setOrientation(LinearLayout.VERTICAL);
+    android.graphics.drawable.GradientDrawable bg =
+        new android.graphics.drawable.GradientDrawable();
+    bg.setColor(0xD10C285F);
+    bg.setCornerRadius(18 * dp);
+    bg.setStroke((int) (2 * dp), 0x73C8F4FF);
+    panel.setBackground(bg);
+    int pad = (int) (6 * dp);
+    panel.setPadding(pad, pad, pad, pad);
+
+    final View[] rows = new View[items.length];
+    final Runnable refresh = new Runnable() {
+      public void run() {
+        // Rebuild the rows, keeping the focus where it was (keys, TV).
+        int focused = -1;
+        for (int i = 0; i < rows.length; i++) {
+          if ((rows[i] != null) && rows[i].hasFocus()) {
+            focused = i;
+          }
+        }
+        panel.removeAllViews();
+        if (header != null) {
+          if (header.getParent() != null) {
+            ((LinearLayout) header.getParent()).removeView(header);
+          }
+          panel.addView(header);
+        }
+        for (int i = 0; i < items.length; i++) {
+          if (i > 0) {
+            View line = new View(activity);
+            line.setBackgroundColor(0x2EC8F4FF);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, (int) dp));
+            lp.setMargins((int) (12 * dp), 0, (int) (12 * dp), 0);
+            panel.addView(line, lp);
+          }
+          rows[i] = settingRow(items[i], this);
+          panel.addView(rows[i]);
+        }
+        if ((focused >= 0) && rows[focused].isEnabled()) {
+          rows[focused].requestFocus();
+        }
       }
     };
-    for (int i = 0; i < items.length; i++) {
-      final Item item = items[i];
-      buttons[i] = MenuButtons.create(activity, item.label(), v -> {
-        host.click();
-        item.onTap();
-        refresh.run();
-      });
-      widen(buttons[i]);
-      applyEnabled(buttons[i], item);
+    refresh.run();
+
+    LinearLayout box = new LinearLayout(activity);
+    box.setOrientation(LinearLayout.VERTICAL);
+    box.setGravity(Gravity.CENTER_HORIZONTAL);
+    int boxPad = (int) (10 * dp);
+    box.setPadding(boxPad, boxPad, boxPad, boxPad);
+    if (titleId != 0) {
+      TextView title = new TextView(activity);
+      styleText(title, 22);
+      title.setText(titleId);
+      LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
+          LinearLayout.LayoutParams.WRAP_CONTENT,
+          LinearLayout.LayoutParams.WRAP_CONTENT);
+      tp.bottomMargin = (int) (8 * dp);
+      box.addView(title, tp);
     }
-    buttons[items.length] = MenuButtons.create(activity, R.string.back, v -> {
+    int screenW = activity.getResources().getDisplayMetrics().widthPixels;
+    int panelW  = Math.min((int) (screenW * 0.88f), (int) (380 * dp));
+    box.addView(panel, new LinearLayout.LayoutParams(
+        panelW, LinearLayout.LayoutParams.WRAP_CONTENT));
+    Button back = MenuButtons.create(activity, R.string.back, v -> {
       host.click();
       dialog.dismiss();
     });
-    widen(buttons[items.length]);
-    dialog.setView(scrolling(MenuButtons.column(activity, buttons)));
+    LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.WRAP_CONTENT,
+        LinearLayout.LayoutParams.WRAP_CONTENT);
+    bp.topMargin = (int) (14 * dp);
+    box.addView(back, bp);
+
+    dialog.setView(scrolling(box));
     dialog.setOnDismissListener(d -> {
       if (refreshOpenMenu == refresh)
         refreshOpenMenu = null;
@@ -516,6 +586,172 @@ public class OptionsMenus {
     refreshOpenMenu = refresh;
     openMenu        = dialog;
     showSeeThrough(dialog);
+  }
+
+  /**
+   * Tell a screen reader whether a switch row is on: setChecked(int)
+   * from Android 16, the older setChecked(boolean) before it.
+   */
+  @SuppressWarnings("deprecation")
+  private static void setChecked(
+      android.view.accessibility.AccessibilityNodeInfo info, boolean on) {
+    if (android.os.Build.VERSION.SDK_INT >= 36) {
+      info.setChecked(on ?
+          android.view.accessibility.AccessibilityNodeInfo.CHECKED_STATE_TRUE :
+          android.view.accessibility.AccessibilityNodeInfo.CHECKED_STATE_FALSE);
+    }
+    else {
+      info.setChecked(on);   // Deprecated from Android 16.
+    }
+  }
+
+  /**
+   * One row of a settings panel: the setting's name (and a small note
+   * under it), and on the right a switch for an on/off setting or the
+   * value.  The labels come from the item's label: "Name: Value", a
+   * second line for the note, "\u25CF " in front for the chosen one of a
+   * list (the language).
+   */
+  private View settingRow(final Item item, final Runnable refresh) {
+    final float dp = activity.getResources().getDisplayMetrics().density;
+    String text = item.label().toString();
+    String note = null;
+    int nl = text.indexOf('\n');
+    if (nl >= 0) {
+      note = text.substring(nl + 1);
+      text = text.substring(0, nl);
+    }
+    boolean chosen = text.startsWith("\u25CF ");
+    if (chosen) {
+      text = text.substring(2);
+    }
+    final Boolean checked = item.checked();
+    String name  = text;
+    String value = null;
+    int colon = text.indexOf(": ");
+    if (colon > 0) {
+      name  = text.substring(0, colon);
+      value = text.substring(colon + 2);
+    }
+    final boolean enabled = item.enabled();
+
+    LinearLayout row = new LinearLayout(activity);
+    row.setOrientation(LinearLayout.HORIZONTAL);
+    row.setGravity(Gravity.CENTER_VERTICAL);
+    row.setMinimumHeight((int) (52 * dp));
+    int hp = (int) (14 * dp), vp = (int) (6 * dp);
+    row.setPadding(hp, vp, hp, vp);
+    android.graphics.drawable.StateListDrawable states =
+        new android.graphics.drawable.StateListDrawable();
+    android.graphics.drawable.GradientDrawable lit =
+        new android.graphics.drawable.GradientDrawable();
+    lit.setColor(0x33FFFFFF);
+    lit.setCornerRadius(12 * dp);
+    states.addState(new int[] { android.R.attr.state_pressed }, lit);
+    states.addState(new int[] { android.R.attr.state_focused }, lit);
+    row.setBackground(states);
+
+    LinearLayout words = new LinearLayout(activity);
+    words.setOrientation(LinearLayout.VERTICAL);
+    TextView nameView = new TextView(activity);
+    styleText(nameView, 16);
+    nameView.setGravity(Gravity.START);
+    nameView.setText(name);
+    words.addView(nameView);
+    if (note != null) {
+      TextView noteView = new TextView(activity);
+      styleText(noteView, 12);
+      noteView.setGravity(Gravity.START);
+      noteView.setTypeface(null, Typeface.NORMAL);
+      noteView.setTextColor(0xFFC8E6FF);
+      noteView.setText(note);
+      words.addView(noteView);
+    }
+    row.addView(words, new LinearLayout.LayoutParams(0,
+        LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+    String spoken;
+    if (checked != null) {
+      android.widget.Switch sw = new android.widget.Switch(activity);
+      sw.setChecked(checked);
+      sw.setClickable(false);
+      sw.setFocusable(false);
+      sw.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+      // Our own track and knob: the platform switch draws its track see-
+      // through (30%), so "on" looked pale.  On: a solid bright green
+      // track with a light rim; off: a dark grey-blue one.
+      int[][] st = { { android.R.attr.state_checked }, {} };
+      android.graphics.drawable.GradientDrawable track =
+          new android.graphics.drawable.GradientDrawable();
+      track.setCornerRadius(13 * dp);
+      track.setSize((int) (48 * dp), (int) (26 * dp));
+      track.setColor(new android.content.res.ColorStateList(st,
+          new int[] { 0xFF2FD24F, 0xFF4A5878 }));
+      track.setStroke((int) (1.5f * dp), new android.content.res.ColorStateList(st,
+          new int[] { 0xFFB8FFC6, 0xFF8A9AB8 }));
+      android.graphics.drawable.GradientDrawable knob =
+          new android.graphics.drawable.GradientDrawable();
+      knob.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+      knob.setSize((int) (20 * dp), (int) (20 * dp));
+      knob.setColor(0xFFFFFFFF);
+      knob.setStroke((int) (1 * dp), 0x40000000);
+      sw.setThumbDrawable(new android.graphics.drawable.InsetDrawable(
+          knob, (int) (3 * dp)));
+      sw.setTrackDrawable(track);
+      sw.setThumbTintList(null);
+      sw.setTrackTintList(null);
+      sw.setShowText(false);
+      row.addView(sw);
+      spoken = name + ", " + activity.getString(checked ? R.string.opt_on
+                                                        : R.string.opt_off);
+    }
+    else {
+      TextView right = new TextView(activity);
+      styleText(right, 15);
+      right.setTypeface(null, Typeface.NORMAL);
+      right.setTextColor(chosen ? 0xFFFFD34D : 0xFF9FD8FF);
+      right.setText(chosen ? "\u2713" : ((value != null) ? value + "  \u203A"
+                                                        : "\u203A"));
+      right.setMaxWidth((int) (170 * dp));
+      row.addView(right);
+      spoken = name + ((value != null) ? ", " + value : "");
+    }
+    row.setContentDescription((note != null) ? spoken + ", " + note : spoken);
+    if (checked != null) {
+      row.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+        @Override
+        public void onInitializeAccessibilityNodeInfo(View v,
+            android.view.accessibility.AccessibilityNodeInfo info) {
+          super.onInitializeAccessibilityNodeInfo(v, info);
+          info.setClassName(android.widget.Switch.class.getName());
+          info.setCheckable(true);
+          setChecked(info, checked);
+        }
+      });
+    }
+    else if (chosen) {
+      row.setSelected(true);
+    }
+
+    row.setEnabled(enabled);
+    row.setAlpha(enabled ? 1f : 0.5f);
+    row.setFocusable(enabled);
+    row.setClickable(enabled);
+    row.setOnClickListener(v -> {
+      host.click();
+      item.onTap();
+      refresh.run();
+    });
+    row.setOnLongClickListener(v -> {
+      Runnable hold = item.onHold();
+      if (hold == null) {
+        return false;
+      }
+      host.click();
+      hold.run();
+      return true;
+    });
+    return row;
   }
 
   /** Lets a popup scroll when it is taller than the screen (landscape). */
@@ -554,6 +790,9 @@ public class OptionsMenus {
                       final java.util.function.BooleanSupplier available,
                       final int whyId) {
     return new Item() {
+      public Boolean checked() {
+        return sp.getBoolean(key, def);
+      }
       public boolean enabled() {
         return (available == null) || available.getAsBoolean();
       }
@@ -571,6 +810,103 @@ public class OptionsMenus {
             after.run();
           changed(key);
         });
+      }
+    };
+  }
+
+  /**
+   * Beat Pulse: tap to turn it on or off; hold for the Beat Pulse menu
+   * (Strength, Pulses, Timing).  "Hold for settings" shows under it.
+   */
+  private Item beatPulseItem() {
+    final Item onOff = toggle(R.string.fx_beat, Effects.KEY_BEAT,
+        Effects.beatDefault(activity), null,
+        () -> Effects.gpuRendering(activity), R.string.fx_needs_gpu);
+    return new Item() {
+      public boolean enabled() {
+        return onOff.enabled();
+      }
+      public CharSequence label() {
+        return enabled() ? withNote(onOff.label().toString(),
+                                    activity.getString(R.string.fx_hold_hint))
+                         : onOff.label();
+      }
+      public Boolean checked() {
+        return onOff.checked();
+      }
+      public void onTap() {
+        onOff.onTap();
+      }
+      public Runnable onHold() {
+        return enabled() ? OptionsMenus.this::showBeatMenu : null;
+      }
+    };
+  }
+
+  /**
+   * The Beat Pulse menu, over the Effects menu (which comes back after):
+   * Strength (Subtle, Normal, Strong), Pulses (Fewer, Normal, More: how
+   * many bass hits count) and Timing (shows the pulses earlier or later).
+   */
+  private void showBeatMenu() {
+    final AlertDialog under        = openMenu;
+    final Runnable    underRefresh = refreshOpenMenu;
+    if (under != null) {
+      under.hide();
+    }
+    showMenu(() -> {
+          openMenu        = under;
+          refreshOpenMenu = underRefresh;
+          if (under != null) {
+            refresh();
+            under.show();
+          }
+        },
+        R.string.fx_beat, beatPreview(),
+        cycle(R.string.fx_beat_strength, Effects.KEY_BEAT_STRENGTH,
+              Effects.DEF_BEAT_STRENGTH,
+              new int[] { R.string.fx_subtle, R.string.fx_normal, R.string.fx_strong }),
+        cycle(R.string.fx_beat_pulses, Effects.KEY_BEAT_PULSES,
+              Effects.DEF_BEAT_PULSES,
+              new int[] { R.string.fx_fewer, R.string.fx_normal, R.string.fx_more }),
+        slider(R.string.fx_beat_timing, Effects.KEY_BEAT_OFFSET,
+               Effects.BEAT_OFFSET_MIN, Effects.BEAT_OFFSET_MAX, 0,
+               R.string.fx_beat_timing_value, R.string.fx_beat_timing_help));
+  }
+
+  /**
+   * The Beat Pulse menu's preview: bubbles pulsing to the music playing
+   * now, with a note when there is no music to pulse to.
+   */
+  private View beatPreview() {
+    LinearLayout box = new LinearLayout(activity);
+    box.setOrientation(LinearLayout.VERTICAL);
+    box.setGravity(Gravity.CENTER_HORIZONTAL);
+    box.addView(new BeatPreviewView(activity));
+    if (!sp.getBoolean(KEY_MUSIC, true)) {
+      TextView note = new TextView(activity);
+      styleText(note, 13);
+      note.setTypeface(null, Typeface.NORMAL);
+      note.setText(R.string.fx_preview_no_music);
+      box.addView(note);
+    }
+    return box;
+  }
+
+  /** A button that steps through a few named values on each tap. */
+  private Item cycle(final int nameId, final String key, final int def,
+                     final int[] valueIds) {
+    return new Item() {
+      private int value() {
+        return clamp(sp.getInt(key, def), 0, valueIds.length - 1);
+      }
+      public CharSequence label() {
+        return activity.getString(nameId) + ": " +
+               activity.getString(valueIds[value()]);
+      }
+      public void onTap() {
+        sp.edit().putInt(key, (value() + 1) % valueIds.length).apply();
+        changed(key);
       }
     };
   }

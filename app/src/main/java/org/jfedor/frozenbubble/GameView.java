@@ -605,6 +605,18 @@ public class GameView extends SurfaceView
     public static final double TOUCH_BUTTON_THRESHOLD     = 16;
     public static final double TOUCH_FIRE_Y_THRESHOLD     = 380;
     public static final double TOUCH_SWAP_X_THRESHOLD     = 14;
+    /*
+     * The "1 UP" / "2 UP" sign at the top (or Arcade's score sign over
+     * it): tapping it swaps bubbles, for one-handed play with Point To
+     * Shoot.  Touch coordinates; in 2 player games these are the 2
+     * player background's + 160.
+     */
+    public static final int    SIGN_TOUCH_1P_X            = 318;
+    public static final int    SIGN_TOUCH_2P_P1_X         = 318;
+    public static final int    SIGN_TOUCH_2P_P2_X         = 643;
+    public static final int    SIGN_TOUCH_MAX_Y           = 32;
+    public static final double SIGN_TOUCH_X_THRESHOLD     = 40;
+    public static final double SIGN_TOUCH_ARCADE_X_THRESHOLD = 55;
     public static final double ATS_TOUCH_COEFFICIENT      = 0.2;
     public static final double ATS_TOUCH_FIRE_Y_THRESHOLD = 350;
 
@@ -1123,7 +1135,9 @@ public class GameView extends SurfaceView
                                          FrozenBubble.getDifficulty());
       }
       else {
-        mHighScoreManager =
+        // The Daily Puzzle keeps its own scores (see DailyPuzzle), not
+        // the pack's.
+        mHighScoreManager = (FrozenBubble.dailyDate != null) ? null :
             new HighscoreManager(getContext(),
                 com.efortin.frozenbubble.LevelPacks.dbName(
                     com.efortin.frozenbubble.LevelPacks.current(mContext)));
@@ -1353,6 +1367,7 @@ public class GameView extends SurfaceView
        */
       canvas.save();
       canvas.clipRect(mContentRect);
+      Effects.updateBeat();
       applyScreenShake(canvas);
       drawBackground(canvas);
       if (numPlayers == 1) {
@@ -1589,6 +1604,22 @@ public class GameView extends SurfaceView
           (Math.abs(y - NEXT_SONG_TOUCH_Y) <= TOUCH_BUTTON_THRESHOLD)) {
         if (mGameListener != null) {
           mGameListener.onGameEvent(eventEnum.NEXT_SONG);
+        }
+        return true;
+      }
+
+      /*
+       * A tap on the player's sign at the top swaps bubbles, like a tap
+       * on the next bubble.  Returning here keeps it from also firing.
+       */
+      if ((mMode == stateEnum.RUNNING) &&
+          (event.getAction() == MotionEvent.ACTION_DOWN) &&
+          isOnSwapSign(x, y)) {
+        if (mLocalInput instanceof PlayerInput) {
+          synchronized((mLocalInput.playerID == VirtualInput.PLAYER1) ?
+                       input1Lock : input2Lock) {
+            ((PlayerInput) mLocalInput).mTouchSwap = true;
+          }
         }
         return true;
       }
@@ -2269,6 +2300,46 @@ public class GameView extends SurfaceView
     }
 
     /** Play the pack again from level 1 (after "Pack Complete!"). */
+    /** A Puzzle level just won, for its stars and stats. */
+    public volatile com.efortin.frozenbubble.LevelResult lastLevelResult = null;
+    /** Whether that level was the pack's last. */
+    public volatile boolean lastLevelWasPackEnd = false;
+
+    /**
+     * The Puzzle level just won (still the current one): its shots,
+     * time, par, stars and best score.
+     */
+    private com.efortin.frozenbubble.LevelResult levelResult() {
+      int  level = getCurrentLevelIndex();
+      int  shots = mFrozenGame1.nbBubbles;
+      long time  = 0;
+      int  best  = shots;
+      boolean newBest = false;
+      if (mHighScoreManager != null) {
+        HighscoreDO mine = mHighScoreManager.getLastScoreDO();
+        if ((mine != null) && (mine.getLevel() == level)) {
+          time = mine.getTime();
+        }
+        try {
+          List<HighscoreDO> top = mHighScoreManager.getHighScore(level, 2);
+          if (!top.isEmpty()) {
+            best = top.get(0).getShots();
+            // Better than every earlier clear (not the first clear).
+            newBest = (top.size() > 1) &&
+                (top.get(0).getId() == mHighScoreManager.getLastScoreId()) &&
+                (top.get(1).getShots() > shots);
+          }
+        } catch (RuntimeException e) {
+          // No scores to compare with.
+        }
+      }
+      String pack = com.efortin.frozenbubble.LevelPacks.current(mContext);
+      int[]  pars = com.efortin.frozenbubble.LevelPacks.pars(mContext, pack);
+      int    par  = (level < pars.length) ? pars[level] : 0;
+      return new com.efortin.frozenbubble.LevelResult(level, shots, time,
+                                                      par, best, newBest);
+    }
+
     public void playPackAgain() {
       synchronized(mSurfaceHolder) {
         setState(stateEnum.RUNNING);
@@ -3005,6 +3076,28 @@ public class GameView extends SurfaceView
      * @return where the next song button goes in a 2 player game: over
      * the local player's penguin badge.
      */
+    /**
+     * Whether a touch is on the local player's sign at the top ("1 UP",
+     * "2 UP", or the Arcade score sign).  Not in a local 2 player game,
+     * where two people share the phone and the sign isn't one player's.
+     */
+    private boolean isOnSwapSign(double x, double y) {
+      if (y > SIGN_TOUCH_MAX_Y) {
+        return false;
+      }
+      if (numPlayers > 1) {
+        if ((gameLocale == FrozenBubble.LOCALE_LOCAL) && !mRemoteInput.isCPU) {
+          return false;
+        }
+        int signX = (mLocalInput.playerID == VirtualInput.PLAYER2) ?
+            SIGN_TOUCH_2P_P2_X : SIGN_TOUCH_2P_P1_X;
+        return Math.abs(x - signX) <= SIGN_TOUCH_X_THRESHOLD;
+      }
+      double reach = FrozenBubble.arcadeGame ? SIGN_TOUCH_ARCADE_X_THRESHOLD
+                                : SIGN_TOUCH_X_THRESHOLD;
+      return Math.abs(x - SIGN_TOUCH_1P_X) <= reach;
+    }
+
     private int nextSong2pX() {
       return (mLocalInput.playerID == VirtualInput.PLAYER2) ?
           NEXT_SONG_2P_P2_X : NEXT_SONG_2P_P1_X;
@@ -3265,6 +3358,7 @@ public class GameView extends SurfaceView
 
       boolean startedNextLevel = false;   // a Puzzle level was won
       boolean packComplete     = false;   // ... and it was the pack's last
+      boolean levelComplete    = false;   // ... show its stars and stats
       boolean actionLeft;
       boolean actionRight;
       boolean actionUp;
@@ -3449,8 +3543,28 @@ public class GameView extends SurfaceView
            * the "pack complete" message.
            */
           game1Status = gameEnum.WON;
+          String daily = FrozenBubble.dailyDate;
+          if (daily != null) {
+            // The Daily Puzzle: its best score and the streak.  Its one
+            // level then ends like a pack (the activity shows the
+            // Daily Puzzle's popup).
+            com.efortin.frozenbubble.DailyPuzzle.recordWin(
+                mContext, daily, mFrozenGame1.nbBubbles);
+          }
+          else {
+            lastLevelResult = levelResult();
+          }
           nextLevel();
-          if (getCurrentLevelIndex() == 0) {
+          if (daily == null) {
+            // Wait on the next level while the activity shows the
+            // level's stars and stats (Next Level, Play Again, Quit).
+            // After the pack's last level, Next Level shows "Pack
+            // Complete!".
+            pauseForGameOver();
+            lastLevelWasPackEnd = (getCurrentLevelIndex() == 0);
+            levelComplete = true;
+          }
+          else if (getCurrentLevelIndex() == 0) {
             // The last level of the pack: wait while the activity shows
             // "Pack Complete!" (Next Pack, Play Again, Choose Level, Quit).
             pauseForGameOver();
@@ -3480,6 +3594,9 @@ public class GameView extends SurfaceView
         }
         if (packComplete) {
           mGameListener.onGameEvent(eventEnum.PACK_COMPLETE);
+        }
+        if (levelComplete) {
+          mGameListener.onGameEvent(eventEnum.LEVEL_COMPLETE);
         }
       }
     }

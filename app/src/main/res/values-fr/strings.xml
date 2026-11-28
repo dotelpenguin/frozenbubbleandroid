@@ -127,13 +127,36 @@
   <string name="cheat_on">Tous les niveaux débloqués</string>
   <string name="cheat_off">Niveaux de nouveau verrouillés</string>
   <string name="level_select_page">Page %1$d sur %2$d</string>
-  <string name="level_select_best">Niveau %1$d – record : %2$d tirs, %3$s (%4$s)</string>
-  <string name="level_select_not_done">Niveau %1$d – pas encore terminé</string>
+  <!-- Under each level in Choose Level: its best score. -->
+  <plurals name="level_select_cell_shots">
+    <item quantity="one">%d tir</item>
+    <item quantity="many">%d tirs</item>
+    <item quantity="other">%d tirs</item>
+  </plurals>
+  <string name="level_select_pack_stars">%1$d / %2$d ★</string>
+  <plurals name="level_select_stars_desc">
+    <item quantity="one">%d étoile</item>
+    <item quantity="many">%d étoiles</item>
+    <item quantity="other">%d étoiles</item>
+  </plurals>
   <string name="fx_pop">Étincelles</string>
   <string name="fx_fade">Fondu</string>
   <string name="fx_wobble">Rebond</string>
   <string name="fx_shake">Tremblement</string>
   <string name="fx_trail">Traînée du tir</string>
+  <string name="fx_beat">En rythme</string>
+  <string name="fx_hold_hint">Appui long : réglages</string>
+  <string name="fx_beat_strength">Intensité</string>
+  <string name="fx_subtle">Discret</string>
+  <string name="fx_normal">Normal</string>
+  <string name="fx_strong">Fort</string>
+  <string name="fx_beat_pulses">Pulsations</string>
+  <string name="fx_fewer">Moins</string>
+  <string name="fx_more">Plus</string>
+  <string name="fx_beat_timing">Décalage</string>
+  <string name="fx_beat_timing_value" formatted="true">%1$+d ms</string>
+  <string name="fx_beat_timing_help">Pulsations en avance ? Vers la droite. En retard ? Vers la gauche. Les écouteurs Bluetooth sont compensés automatiquement.</string>
+  <string name="fx_preview_no_music">La musique est coupée : active-la pour voir les pulsations.</string>
   <string name="fx_guide">Aide à la visée</string>
   <string name="fx_vibrate">Vibration</string>
   <string name="opt_compressor">Compresseur 2J</string>
@@ -212,7 +235,6 @@
   <string name="pack_title_level">%1$s – Niveau %2$d</string>
   <string name="pack_caption">Pack de niveaux</string>
   <string name="restart_level">Rejouer le niveau</string>
-  <string name="level_select_tap">Touchez un niveau pour y jouer</string>
   <string name="game_over">Partie terminée</string>
   <string name="sum_new_best">Nouveau record !</string>
   <string name="sum_rank">N° %1$d du classement</string>
@@ -223,4 +245,23 @@
   <string name="sum_shots">Tirs</string>
   <string name="sum_time">Temps</string>
   <string name="play_again">Rejouer</string>
+  <!-- Level cleared, the Daily Puzzle. -->
+  <string name="level_done">Niveau %1$d réussi !</string>
+  <string name="next_level">Niveau suivant</string>
+  <string name="level_continue">Continuer</string>
+  <string name="sum_par">Par</string>
+  <string name="sum_best">Record</string>
+  <string name="home_daily">Puzzle du jour</string>
+  <string name="home_daily_new">Puzzle du jour, pas encore résolu</string>
+  <string name="home_daily_done">Puzzle du jour, résolu aujourd\'hui</string>
+  <string name="daily_done">Puzzle du jour résolu !</string>
+  <string name="daily_best_today">Record du jour : %1$s</string>
+  <string name="st_daily_solved">Résolus</string>
+  <string name="st_daily_streak">Série (jours)</string>
+  <string name="st_daily_best_streak">Meilleure série</string>
+  <plurals name="daily_streak_days">
+    <item quantity="one">%d jour d\'affilée</item>
+    <item quantity="many">%d jours d\'affilée</item>
+    <item quantity="other">%d jours d\'affilée</item>
+  </plurals>
 </resources>

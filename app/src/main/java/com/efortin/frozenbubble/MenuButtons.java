@@ -92,4 +92,59 @@ public final class MenuButtons {
     }
     return column;
   }
+
+  /**
+   * Menu buttons in two columns, like the home screen: pairs of buttons
+   * in rows (an odd last one centred), then <code>last</code> (Back)
+   * centred under them.  The buttons are made narrower, with one-line
+   * 15 dp text, to fit two across.
+   */
+  public static LinearLayout grid(Context context, Button[] buttons,
+                                  Button last) {
+    float dp = context.getResources().getDisplayMetrics().density;
+    int screenW = context.getResources().getDisplayMetrics().widthPixels;
+    int screenH = context.getResources().getDisplayMetrics().heightPixels;
+    int artW    = Math.min(screenW, (screenH * 3) / 4);
+    int cellW   = Math.min((int) (artW * 0.42f), (int) (200 * dp));
+    int margin  = (int) (5 * dp);
+    LinearLayout grid = new LinearLayout(context);
+    grid.setOrientation(LinearLayout.VERTICAL);
+    grid.setGravity(Gravity.CENTER_HORIZONTAL);
+    int pad = (int) (8 * dp);
+    grid.setPadding(pad, pad, pad, pad);
+    LinearLayout line = null;
+    for (int i = 0; i < buttons.length; i++) {
+      if ((i % 2) == 0) {
+        line = new LinearLayout(context);
+        line.setOrientation(LinearLayout.HORIZONTAL);
+        line.setGravity(Gravity.CENTER);
+        // As wide as its two buttons: a row left to the default
+        // (MATCH_PARENT) took the width of the narrower Back button
+        // and cut the pair off at both sides.
+        grid.addView(line, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT));
+      }
+      Button b = buttons[i];
+      b.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
+      b.setSingleLine(true);
+      b.setWidth(cellW);
+      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+          cellW, LinearLayout.LayoutParams.WRAP_CONTENT);
+      lp.setMargins(margin, margin, margin, margin);
+      line.addView(b, lp);
+    }
+    if (last != null) {
+      last.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
+      last.setSingleLine(true);
+      int w = Math.min((int) (cellW * 1.2f), (int) (240 * dp));
+      last.setWidth(w);
+      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+          w, LinearLayout.LayoutParams.WRAP_CONTENT);
+      lp.gravity = Gravity.CENTER_HORIZONTAL;
+      lp.setMargins(margin, 3 * margin, margin, margin);
+      grid.addView(last, lp);
+    }
+    return grid;
+  }
 }

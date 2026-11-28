@@ -343,6 +343,11 @@ public class FrozenBubble extends Activity
   public final static String TAG          = "FrozenBubble.java";
 
   private boolean    activityCustomStarted = false;
+  /**
+   * The date (yyyymmdd) of the Daily Puzzle being played, or null when
+   * this isn't the Daily Puzzle (see DailyPuzzle).
+   */
+  public static volatile String dailyDate = null;
   private volatile boolean allowUnpause    = true;
   private int        currentOrientation;
   private volatile GameThread mGameThread  = null;
@@ -941,7 +946,7 @@ public class FrozenBubble extends Activity
             v -> restartCurrentGame()) :
         com.efortin.frozenbubble.MenuButtons.create(this, R.string.menu_new_game,
             v -> { menu.hide(); newGameDialog(backHere); }),
-      puzzle() ?
+      (puzzle() && (dailyDate == null)) ?
         com.efortin.frozenbubble.MenuButtons.create(this, R.string.level_select_title,
             v -> { menu.hide(); chooseLevelInGame(backHere); }) :
         null,
@@ -954,16 +959,16 @@ public class FrozenBubble extends Activity
       com.efortin.frozenbubble.MenuButtons.create(this, R.string.back,
           v -> { menu.dismiss(); exitGameDialog(); }),
     };
+    // Two columns, like the home menu, with Back centred under them.
     java.util.List<Button> shown = new java.util.ArrayList<Button>();
-    for (Button b : buttons) {
-      if (b != null) {
-        com.efortin.frozenbubble.OptionsMenus.widen(b);
-        shown.add(b);
+    for (int i = 0; i < (buttons.length - 1); i++) {
+      if (buttons[i] != null) {
+        shown.add(buttons[i]);
       }
     }
     android.widget.ScrollView scroll = new android.widget.ScrollView(this);
-    scroll.addView(com.efortin.frozenbubble.MenuButtons.column(this,
-        shown.toArray(new Button[0])));
+    scroll.addView(com.efortin.frozenbubble.MenuButtons.grid(this,
+        shown.toArray(new Button[0]), buttons[buttons.length - 1]));
     menu.setView(scroll);
     // The system Back gesture or a tap outside also goes back.
     menu.setOnCancelListener(d -> exitGameDialog());
@@ -1050,6 +1055,10 @@ public class FrozenBubble extends Activity
     if ((mGameThread == null) || isFinishing()) {
       return;
     }
+    if (dailyDate != null) {
+      showDailyComplete();   // the Daily Puzzle's one level is solved
+      return;
+    }
     final String pack = com.efortin.frozenbubble.LevelPacks.current(this);
     java.util.List<String> ids = com.efortin.frozenbubble.LevelPacks.ids(this);
     int at = ids.indexOf(pack);
@@ -1105,6 +1114,146 @@ public class FrozenBubble extends Activity
       autoSave();
       exit(true);
     });
+    dialog.setCanceledOnTouchOutside(false);
+    if (dialog.getWindow() != null) {
+      dialog.getWindow().setBackgroundDrawable(
+          new android.graphics.drawable.ColorDrawable(
+              android.graphics.Color.TRANSPARENT));
+      centerOverDimmedGame(dialog.getWindow());
+    }
+    dialog.show();
+  }
+
+  /**
+   * A Puzzle level is won: its stars and stats, with Next Level (or
+   * Continue to "Pack Complete!" after the pack's last level), Play
+   * Again and Quit.  The game has already moved on to the next level,
+   * which waits behind the popup.
+   */
+  private void showLevelComplete() {
+    if ((mGameThread == null) || isFinishing()) {
+      return;
+    }
+    final com.efortin.frozenbubble.LevelResult result =
+        mGameThread.lastLevelResult;
+    final boolean packEnd = mGameThread.lastLevelWasPackEnd;
+    if (result == null) {
+      if (packEnd) {
+        showPackComplete();
+      }
+      else {
+        mGameThread.playPackAgain();
+      }
+      return;
+    }
+    setMenuDim(true);
+    final AlertDialog dialog = new AlertDialog.Builder(FrozenBubble.this).create();
+    final Runnable next = () -> {
+      dialog.dismiss();
+      setMenuDim(false);
+      if (mGameThread == null) {
+        return;
+      }
+      if (packEnd) {
+        showPackComplete();
+      }
+      else {
+        mGameThread.playPackAgain();
+      }
+    };
+    android.view.View content = com.efortin.frozenbubble.ArcadeSummary.levelComplete(
+        this, result, packEnd,
+        new com.efortin.frozenbubble.ArcadeSummary.LevelHost() {
+      @Override
+      public void nextLevel() {
+        next.run();
+      }
+      @Override
+      public void playAgain() {
+        dialog.dismiss();
+        setMenuDim(false);
+        replayPuzzleLevel(result.level);
+      }
+      @Override
+      public void quit() {
+        dialog.dismiss();
+        autoSave();     // Continue picks up at the next level
+        exit(true);
+      }
+      @Override
+      public void applause() {
+        if (mGameThread != null) {
+          mGameThread.playSound("applause", R.raw.applause);
+        }
+      }
+    });
+    android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+    scroll.addView(content);
+    dialog.setView(scroll);
+    dialog.setOnCancelListener(d -> next.run());   // Back: carry on
+    dialog.setCanceledOnTouchOutside(false);
+    if (dialog.getWindow() != null) {
+      dialog.getWindow().setBackgroundDrawable(
+          new android.graphics.drawable.ColorDrawable(
+              android.graphics.Color.TRANSPARENT));
+      centerOverDimmedGame(dialog.getWindow());
+    }
+    dialog.show();
+  }
+
+  /** Play a Puzzle level of the current pack again, from the start. */
+  private void replayPuzzleLevel(int level) {
+    selectPuzzleLevel(this, level);
+    Intent intent = new Intent();
+    intent.putExtra("myPlayerId", myPlayerId);
+    intent.putExtra("numPlayers", numPlayers);
+    intent.putExtra("opponentId", opponentId);
+    intent.putExtra("gameLocale", gameLocale);
+    intent.putExtra("arcadeGame", false);
+    intent.putExtra("playerSave", false);
+    cleanUpGameView();
+    startDefaultGame(intent, null);
+  }
+
+  /**
+   * The Daily Puzzle is solved: the shots, the day's best and the
+   * streak, with Play Again and Quit.
+   */
+  private void showDailyComplete() {
+    com.efortin.frozenbubble.DailyPuzzle.Result result =
+        com.efortin.frozenbubble.DailyPuzzle.lastResult;
+    if (result == null) {
+      exit(true);
+      return;
+    }
+    setMenuDim(true);
+    final AlertDialog dialog = new AlertDialog.Builder(FrozenBubble.this).create();
+    android.view.View content = com.efortin.frozenbubble.ArcadeSummary.dailyComplete(
+        this, result, new com.efortin.frozenbubble.ArcadeSummary.DailyHost() {
+      @Override
+      public void playAgain() {
+        dialog.dismiss();
+        setMenuDim(false);
+        if (mGameThread != null) {
+          mGameThread.playPackAgain();
+        }
+      }
+      @Override
+      public void quit() {
+        dialog.dismiss();
+        exit(true);
+      }
+      @Override
+      public void applause() {
+        if (mGameThread != null) {
+          mGameThread.playSound("applause", R.raw.applause);
+        }
+      }
+    });
+    android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+    scroll.addView(content);
+    dialog.setView(scroll);
+    dialog.setOnCancelListener(d -> exit(true));   // Back
     dialog.setCanceledOnTouchOutside(false);
     if (dialog.getWindow() != null) {
       dialog.getWindow().setBackgroundDrawable(
@@ -1462,6 +1611,10 @@ public class FrozenBubble extends Activity
       case PACK_COMPLETE:
         // From the game thread: show the popup on the UI thread.
         runOnUiThread(this::showPackComplete);
+        break;
+
+      case LEVEL_COMPLETE:
+        runOnUiThread(this::showLevelComplete);
         break;
 
       default:
@@ -1881,6 +2034,9 @@ public class FrozenBubble extends Activity
     }
     activityCustomStarted = true;
     numPlayers = 1;
+    arcadeGame = false;
+    dailyDate  = intent.getStringExtra(
+        com.efortin.frozenbubble.DailyPuzzle.EXTRA_DATE);
     initGameOptions();
     /*
      * Get custom level last played.
@@ -1891,6 +2047,9 @@ public class FrozenBubble extends Activity
     int startingLevelIntent = intent.getIntExtra("startingLevel", -2);
     startingLevel =
       (startingLevelIntent == -2) ? startingLevel : startingLevelIntent;
+    if (dailyDate != null) {
+      startingLevel = 0;   // the Daily Puzzle is one level
+    }
     // An out-of-range level starts at the first one (LevelManager).
     mGameView = new GameView(this, levels, startingLevel);
     setContentView(mGameView);
@@ -1913,6 +2072,7 @@ public class FrozenBubble extends Activity
      * Initialize the flag to denote this game uses default levels.
      */
     activityCustomStarted = false;
+    dailyDate             = null;
 
     /*
      * Initialize the game state variables to safe defaults.

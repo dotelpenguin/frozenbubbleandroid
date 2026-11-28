@@ -72,6 +72,7 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.Window;
+import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -159,7 +160,8 @@ public class PreferencesActivity extends Activity
         FrameLayout.LayoutParams.MATCH_PARENT));
 
     final Runnable backToMain = () -> mainMenu.setVisibility(View.VISIBLE);
-    LinearLayout menu = MenuButtons.column(this,
+    // Two columns, like the home menu, with Back centred under them.
+    LinearLayout menu = MenuButtons.grid(this, new Button[] {
         MenuButtons.create(this, R.string.opt_music_sound,
                            v -> { openCategory(); menus.showMusicMenu(backToMain); }),
         MenuButtons.create(this, R.string.opt_display,
@@ -171,7 +173,7 @@ public class PreferencesActivity extends Activity
         MenuButtons.create(this, R.string.opt_effects,
                            v -> { openCategory(); menus.showEffectsMenu(backToMain); }),
         MenuButtons.create(this, R.string.opt_language,
-                           v -> { openCategory(); menus.showLanguageMenu(backToMain); }),
+                           v -> { openCategory(); menus.showLanguageMenu(backToMain); }) },
         MenuButtons.create(this, R.string.back,
                            v -> { click(); closeOptions(); }));
     ScrollView scroll = new ScrollView(this);

@@ -141,6 +141,14 @@ public class FrozenGame extends GameScreen {
   int hurryTime;
 
   boolean endOfGame;
+  /*
+   * Puzzle (one player, not Arcade): no "winner" panel waiting for a
+   * tap; after a short moment for the last bubbles to fall, the game
+   * moves on by itself and the "Level cleared!" popup shows the stars
+   * and stats.  Counts the game steps since the level was won.
+   */
+  private static final int PUZZLE_WIN_STEPS = 20;   // 0.8 s
+  private int puzzleWinSteps = -1;
   boolean frozenify;
   boolean isArcade;
   boolean isRemote;
@@ -850,9 +858,14 @@ public class FrozenGame extends GameScreen {
            */
           if (bubbleManager.countBubbles() == 0) {
             penguin.updateState(PenguinSprite.STATE_GAME_WON);
-            this.addSprite(new ImageSprite(new Rect(152, 190,
-                                                    152 + 337,
-                                                    190 + 116), gameWon));
+            if (!isArcade && (malusBar == null)) {
+              puzzleWinSteps = 0;   // Puzzle: straight on to the stats
+            }
+            else {
+              this.addSprite(new ImageSprite(new Rect(152, 190,
+                                                      152 + 337,
+                                                      190 + 116), gameWon));
+            }
             if (highscoreManager != null) {
               highscoreManager.endLevel(nbBubbles);
             }
@@ -1016,7 +1029,15 @@ public class FrozenGame extends GameScreen {
       hurryTime = 1;
     }
 
-    if (endOfGame && readyToFire) {
+    if (endOfGame && (puzzleWinSteps >= 0) && (playResult == gameEnum.WON)) {
+      if (++puzzleWinSteps >= PUZZLE_WIN_STEPS) {
+        puzzleWinSteps = -1;
+        playResult = gameEnum.NEXT_WON;
+        return playResult;
+      }
+    }
+
+    if (endOfGame && readyToFire && (puzzleWinSteps < 0)) {
       if (move[FIRE] == KEY_UP) {
         if (playResult == gameEnum.WON) {
           playResult = gameEnum.NEXT_WON;

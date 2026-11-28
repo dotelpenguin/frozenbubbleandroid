@@ -167,6 +167,72 @@ public class PlayerThread extends Thread {
    */
   private static final Object sRDlock = new Object();
 
+  /** Lock for the bass hits below. */
+  private static final Object sBassLock = new Object();
+  /** The phone's own output delay, after the audio track (a guess). */
+  private static final long   OUTPUT_LATENCY_NANOS = 30000000L;
+  /** Frames written to the audio track since it last started. */
+  private long        mFramesWritten = 0;
+
+  /*
+   * Bass hits, for the bubbles' beat pulse: moments when the song's low
+   * end (below about 90 Hz, steeply: bass drum, deep bass notes) jumps
+   * up, found in each packet of sound before it is played.  Kept as the times they
+   * will be heard, with a strength from 0.4 to 1.  Works for every kind
+   * of song, AdLib too.
+   */
+  private static final int     BASS_HITS      = 16;
+  private static final long[]  sBassAt        = new long[BASS_HITS];
+  private static final float[] sBassLevel     = new float[BASS_HITS];
+  private static int           sBassNext      = 0;
+  private static int           sBassCount     = 0;
+  private static final double  BASS_CUTOFF_HZ = 90.;
+  /** A hit: bass energy this many times its recent average. */
+  private static volatile double BASS_RISE      = 2.2;
+  /** At most one hit in this time (so a busy bass line isn't busy). */
+  private static volatile long   BASS_GAP_NANOS = 140000000L;
+  /**
+   * Bluetooth headphones and speakers play sound later than the phone's
+   * own speaker (their own buffering, not counted by the audio track):
+   * a typical extra delay.
+   */
+  private static final long   BLUETOOTH_LATENCY_NANOS = 180000000L;
+
+  /**
+   * How many bass hits count (Effects, Beat Pulse menu, "Pulses").
+   * @param rise - a hit is bass energy this many times its recent
+   * average (higher: fewer hits).
+   * @param gapMs - at least this long between hits.
+   */
+  public static void setBassSensitivity(double rise, int gapMs) {
+    BASS_RISE      = rise;
+    BASS_GAP_NANOS = gapMs * 1000000L;
+  }
+
+  /** Whether the music is playing through Bluetooth (or a hearing aid). */
+  private boolean playingOnBluetooth() {
+    try {
+      android.media.AudioDeviceInfo d = mMyTrack.getRoutedDevice();
+      if (d == null) {
+        return false;
+      }
+      int t = d.getType();
+      return (t == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) ||
+             (t == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_SCO) ||
+             (t == android.media.AudioDeviceInfo.TYPE_HEARING_AID) ||
+             (t == 26) || (t == 27) || (t == 30);  // BLE headset, speaker, broadcast
+    } catch (RuntimeException e) {
+      return false;
+    }
+  }
+  private double  mBassLp1, mBassLp2, mBassLp3, mBassLp4;  // low-pass
+  private double  mBassAvg     = 0;     // slow average of bass energy
+  private double  mBassPrev    = 0;     // last window's bass energy
+  private long    mBassWindows = 0;     // 5 ms windows since the last hit
+  private final int[]   mBassHitFrame = new int[64];
+  private final float[] mBassHitLevel = new float[64];
+  private int     mBassHitCount;
+
   /*
    * Private audio playback control flags.
    */
@@ -596,6 +662,7 @@ public class PlayerThread extends Thread {
      */
     mPaused    = true;
     mPausedWas = true;
+    clearBassHits();
 
     if (mMyTrack != null)
     {
@@ -719,6 +786,9 @@ public class PlayerThread extends Thread {
             }
           }
           mFlushed = false;
+          // The track's play position starts from 0 again after a
+          // stop or flush.
+          mFramesWritten = 0;
           unPause();
         }
 
@@ -748,7 +818,12 @@ public class PlayerThread extends Thread {
          * (blocks until audio track can accept the new data).
          */
         if (mRunning && !mPaused) {
-          mMyTrack.write(mBuffer, 0, BUFFERSIZE);
+          findBassHits(mBuffer);
+          int written = mMyTrack.write(mBuffer, 0, BUFFERSIZE);
+          if (written > 0) {
+            mFramesWritten += written / 2;   // stereo
+            publishBassHits(written / 2);
+          }
         }
 
         /*
@@ -942,6 +1017,105 @@ public class PlayerThread extends Thread {
       }
     }
     return unPaused;
+  }
+
+  private static void clearBassHits() {
+    synchronized(sBassLock) {
+      sBassCount = 0;
+    }
+  }
+
+  /**
+   * Copy the latest bass hits (when each is heard, in
+   * <code>System.nanoTime()</code>, and its strength), newest first.
+   * @return how many were copied.
+   */
+  public static int bassHits(long[] at, float[] level) {
+    synchronized(sBassLock) {
+      int n = Math.min(Math.min(at.length, level.length), sBassCount);
+      for (int i = 0; i < n; i++) {
+        int k = (sBassNext - 1 - i + BASS_HITS) % BASS_HITS;
+        at[i]    = sBassAt[k];
+        level[i] = sBassLevel[k];
+      }
+      return n;
+    }
+  }
+
+  /**
+   * Find the bass hits in the packet about to be played: low-pass the
+   * sound, measure its energy every 5 ms, and mark a hit where it jumps
+   * well above its recent average (and not too soon after the last).
+   */
+  private void findBassHits(short[] buffer) {
+    mBassHitCount = 0;
+    if (mRate <= 0) {
+      return;
+    }
+    double a         = 1. - Math.exp(-2. * Math.PI * BASS_CUTOFF_HZ / mRate);
+    int    window    = Math.max(32, mRate / 200);
+    long   gapFrames = (BASS_GAP_NANOS * mRate) / 1000000000L;
+    int    frames    = BUFFERSIZE / 2;
+    double sum       = 0;
+    int    inWin     = 0;
+    for (int f = 0; f < frames; f++) {
+      double x = (buffer[2 * f] + buffer[(2 * f) + 1]) * (0.5 / 32768.);
+      mBassLp1 += a * (x - mBassLp1);
+      mBassLp2 += a * (mBassLp1 - mBassLp2);
+      mBassLp3 += a * (mBassLp2 - mBassLp3);
+      mBassLp4 += a * (mBassLp3 - mBassLp4);
+      sum += mBassLp4 * mBassLp4;
+      if (++inWin < window) {
+        continue;
+      }
+      double e = sum / window;
+      sum   = 0;
+      inWin = 0;
+      mBassWindows++;
+      if (((mBassWindows * window) >= gapFrames) && (e > 1e-6) &&
+          (e > mBassAvg * BASS_RISE) && (e > mBassPrev * 1.2) &&
+          (mBassHitCount < mBassHitFrame.length)) {
+        double ratio = e / Math.max(mBassAvg, 1e-9);
+        mBassHitFrame[mBassHitCount] = f;
+        mBassHitLevel[mBassHitCount] = (float) Math.max(0.4, Math.min(1.,
+            0.4 + (0.6 * Math.log(ratio / BASS_RISE) / Math.log(6.))));
+        mBassHitCount++;
+        mBassWindows = 0;
+      }
+      mBassPrev = e;
+      mBassAvg  = (mBassAvg * 0.985) + (e * 0.015);   // about 1/3 s
+    }
+  }
+
+  /**
+   * After the packet is written: record its bass hits with the time
+   * each will be heard (the frames still queued in the audio track,
+   * plus the phone's own delay).
+   */
+  private void publishBassHits(int frames) {
+    if ((mBassHitCount == 0) || (mRate <= 0)) {
+      return;
+    }
+    long pending;
+    try {
+      long head = mMyTrack.getPlaybackHeadPosition() & 0xFFFFFFFFL;
+      pending = Math.max(0, Math.min(mRate * 2L, mFramesWritten - head));
+    } catch (RuntimeException e) {
+      pending = frames;
+    }
+    long now = System.nanoTime() +
+        (playingOnBluetooth() ? BLUETOOTH_LATENCY_NANOS : 0);
+    synchronized(sBassLock) {
+      for (int i = 0; i < mBassHitCount; i++) {
+        // The packet's last frame is the last one queued.
+        long ahead = Math.max(0, pending - (frames - mBassHitFrame[i]));
+        sBassAt[sBassNext]    = now + ((ahead * 1000000000L) / mRate) +
+                                OUTPUT_LATENCY_NANOS;
+        sBassLevel[sBassNext] = mBassHitLevel[i];
+        sBassNext  = (sBassNext + 1) % BASS_HITS;
+        sBassCount = Math.min(BASS_HITS, sBassCount + 1);
+      }
+    }
   }
 
   /**

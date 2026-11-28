@@ -132,6 +132,63 @@ public final class LevelPacks {
     return out.toString().trim().concat("\n").getBytes();
   }
 
+  /**
+   * Each level's par: the shots for 3 stars, from a
+   * <code># level: par=N</code> line just before the level in the pack
+   * file (tools/levels/par.py works them out).  0 where a level has
+   * none.
+   */
+  public static int[] pars(Context context, String id) {
+    java.util.List<Integer> out = new java.util.ArrayList<Integer>();
+    try {
+      int     pending = 0;
+      boolean inLevel = false;
+      for (String line : new String(read(context, fileOf(context, id)))
+                             .replace("\r", "").split("\n", -1)) {
+        String s = line.trim();
+        if (s.startsWith("#")) {
+          String c = s.substring(1).trim();
+          if (c.startsWith("level:")) {
+            java.util.regex.Matcher m =
+                java.util.regex.Pattern.compile("par\\s*=\\s*(\\d+)").matcher(c);
+            if (m.find()) {
+              pending = Integer.parseInt(m.group(1));
+            }
+          }
+        }
+        else if (s.isEmpty()) {
+          inLevel = false;
+        }
+        else if (!inLevel) {
+          inLevel = true;
+          out.add(pending);
+          pending = 0;
+        }
+      }
+    } catch (IOException | RuntimeException e) {
+      // No pars.
+    }
+    int[] pars = new int[out.size()];
+    for (int i = 0; i < pars.length; i++) {
+      pars[i] = out.get(i);
+    }
+    return pars;
+  }
+
+  /**
+   * Stars for a level cleared in a number of shots: 3 at par or better,
+   * 2 up to par + 50%, else 1; 0 if the level has no par.
+   */
+  public static int stars(int shots, int par) {
+    if (par <= 0) {
+      return 0;
+    }
+    if (shots <= par) {
+      return 3;
+    }
+    return ((shots * 2) <= (par * 3)) ? 2 : 1;
+  }
+
   /** A pack's levels (null if it can't be read). */
   public static LevelManager levels(Context context, String id) {
     try {

@@ -76,6 +76,7 @@ import android.view.WindowManager;
 import android.view.Gravity;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -112,6 +113,8 @@ public class HomeScreen extends Activity {
   private final static int BTN14_ID  = 115;  // Exit / Back
   private final static int BTN15_ID  = 116;  // High Scores
   private final static int BTN16_ID  = 117;  // Help
+  private final static int BTN17_ID  = 118;  // Daily Puzzle
+  private final static int BTN18_ID  = 119;  // the main menu's grid
 
   private static int buttonSelPage1 = BTN1_ID;
   private static int buttonSelPage2 = BTN5_ID;
@@ -125,6 +128,15 @@ public class HomeScreen extends Activity {
   private BackdropImageView myImageView = null;
   private RelativeLayout myLayout      = null;
   private ModPlayer      myModPlayer   = null;
+  /*
+   * The menu music keeps playing while the player moves between the
+   * home screen, Help & About and Options, and pauses only when none of
+   * them is showing (Home key, another app, screen off, or Credits,
+   * which plays its own song).  See watchMenuMusic().
+   */
+  private android.app.Application.ActivityLifecycleCallbacks menuMusicWatch;
+  private int menuScreensStarted = 0;
+  private SharedPreferences.OnSharedPreferenceChangeListener musicPrefWatch;
   private Preferences    myPreferences = null;
   private SoundManager   mSoundManager = null;
   private Thread         splashThread  = null;
@@ -329,6 +341,42 @@ public class HomeScreen extends Activity {
      */
     myLayout.addView(start2pGameButton, myParams);
     /*
+     * The Daily Puzzle button, with a gold dot until today's is solved.
+     */
+    Button dailyButton = new Button(this);
+    dailyButton.setOnClickListener(v -> {
+      buttonSelPage1 = BTN17_ID;
+      mSoundManager.playSound("stick", R.raw.stick);
+      startDailyPuzzle();
+    });
+    dailyButton.setOnTouchListener((v, event) -> {
+      if (event.getAction() == MotionEvent.ACTION_DOWN)
+        v.requestFocus();
+      return false;
+    });
+    // Its badge (today's date, or a check once solved) is added with
+    // the menu grid: see arrangeHomeGrid().
+    dailyButton.setText(R.string.home_daily);
+    dailyButton.setContentDescription(getString(DailyPuzzle.doneToday(this) ?
+        R.string.home_daily_done : R.string.home_daily_new));
+    dailyButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
+    dailyButton.setSingleLine(true);
+    dailyButton.setWidth((int) (dailyButton.getTextSize() * 9));
+    dailyButton.setTypeface(null, Typeface.BOLD);
+    dailyButton.setHorizontalFadingEdgeEnabled(true);
+    dailyButton.setFadingEdgeLength(5);
+    MenuButtons.bubble(dailyButton);
+    dailyButton.setId(BTN17_ID);
+    dailyButton.setFocusable(true);
+    dailyButton.setFocusableInTouchMode(true);
+    myParams = new LayoutParams(LayoutParams.WRAP_CONTENT,
+                                LayoutParams.WRAP_CONTENT);
+    myParams.addRule(RelativeLayout.CENTER_IN_PARENT);
+    myParams.addRule(RelativeLayout.ABOVE, start2pGameButton.getId());
+    myParams.topMargin = 15;
+    myParams.bottomMargin = 15;
+    myLayout.addView(dailyButton, myParams);
+    /*
      * Construct the 1 player game button.
      */
     Button start1pGameButton = new Button(this);
@@ -362,7 +410,7 @@ public class HomeScreen extends Activity {
     myParams = new LayoutParams(LayoutParams.WRAP_CONTENT,
                                 LayoutParams.WRAP_CONTENT);
     myParams.addRule(RelativeLayout.CENTER_IN_PARENT);
-    myParams.addRule(RelativeLayout.ABOVE, start2pGameButton.getId());
+    myParams.addRule(RelativeLayout.ABOVE, BTN17_ID);   // the Daily Puzzle
     myParams.topMargin = 15;
     myParams.bottomMargin = 15;
     /*
@@ -511,7 +559,7 @@ public class HomeScreen extends Activity {
     myParams.bottomMargin = 15;
     myLayout.addView(helpButton, myParams);
     addExitOrBackButton(helpButton.getId());
-    shiftHomeMenuUp();
+    arrangeHomeGrid();
     /*
      * With a saved game, offer to continue it at the top of the menu.
      */
@@ -520,26 +568,138 @@ public class HomeScreen extends Activity {
   }
 
   /**
-   * The main menu is centred on 2 Player with more buttons below it than
-   * above, so it sat low: move the whole column up by one button (its
-   * height and the gaps around it).  Moving them as they are drawn keeps
-   * the button layout (and key navigation) as it is.
+   * The main menu in two columns, four rows:
+   * <pre>
+   *   Arcade        2 Player
+   *   Puzzle        Daily Puzzle
+   *   High Scores   Help &amp; About
+   *   Options       Exit
+   * </pre>
+   * The buttons are made as before (with their ids, so key navigation
+   * and the remembered button still work), then moved into a grid
+   * centred on the screen.
    */
-  private void shiftHomeMenuUp() {
-    final View anchor = myLayout.findViewById(BTN3_ID);
-    if (anchor == null) {
-      return;
+  /**
+   * The Daily Puzzle button with its badge on the top right corner: one
+   * of the game's yellow bubbles with today's date while today's puzzle
+   * is waiting, a green check once it is solved.
+   */
+  private View withDailyBadge(Button button) {
+    float dp   = getResources().getDisplayMetrics().density;
+    int   size = (int) (30 * dp);
+    FrameLayout cell = new FrameLayout(this);
+    cell.setClipChildren(false);
+    cell.setClipToPadding(false);
+    cell.addView(button, new FrameLayout.LayoutParams(
+        FrameLayout.LayoutParams.MATCH_PARENT,
+        FrameLayout.LayoutParams.WRAP_CONTENT));
+    View badge;
+    if (DailyPuzzle.doneToday(this)) {
+      TextView check = new TextView(this);
+      check.setText("\u2713");
+      check.setTextColor(0xFFFFFFFF);
+      check.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+      check.setTypeface(null, Typeface.BOLD);
+      check.setGravity(Gravity.CENTER);
+      android.graphics.drawable.GradientDrawable disc =
+          new android.graphics.drawable.GradientDrawable();
+      disc.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+      disc.setColor(0xFF2FB24C);
+      disc.setStroke((int) (2 * dp), 0xFFFFFFFF);
+      check.setBackground(disc);
+      size = (int) (26 * dp);
+      badge = check;
     }
-    anchor.post(() -> {
-      float shift = -(anchor.getHeight() + 30);   // margins: 15 above and below
-      for (int id : new int[] { BTN1_ID, BTN2_ID, BTN3_ID, BTN15_ID,
-                                BTN4_ID, BTN16_ID, BTN14_ID }) {
-        View b = myLayout.findViewById(id);
-        if (b != null) {
-          b.setTranslationY(shift);
+    else {
+      FrameLayout bubble = new FrameLayout(this);
+      ImageView art = new ImageView(this);
+      art.setImageResource(R.drawable.bubble_5_hd);   // yellow
+      art.setScaleType(ImageView.ScaleType.FIT_CENTER);
+      bubble.addView(art, new FrameLayout.LayoutParams(
+          FrameLayout.LayoutParams.MATCH_PARENT,
+          FrameLayout.LayoutParams.MATCH_PARENT));
+      TextView day = new TextView(this);
+      day.setText(Integer.toString(java.util.Calendar.getInstance()
+          .get(java.util.Calendar.DAY_OF_MONTH)));
+      day.setTextColor(0xFF5A2800);
+      day.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12);
+      day.setTypeface(null, Typeface.BOLD);
+      day.setGravity(Gravity.CENTER);
+      bubble.addView(day, new FrameLayout.LayoutParams(
+          FrameLayout.LayoutParams.MATCH_PARENT,
+          FrameLayout.LayoutParams.MATCH_PARENT));
+      badge = bubble;
+    }
+    // The button's description says the same, so for screen readers the
+    // badge is decoration; taps go to the button.
+    badge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+    badge.setClickable(false);
+    badge.setFocusable(false);
+    cell.addView(badge, new FrameLayout.LayoutParams(size, size,
+        Gravity.TOP | Gravity.END));
+    badge.setTranslationX(size * 0.3f);
+    badge.setTranslationY(-size * 0.35f);
+    // Above the button (which has its own elevation when pressed).
+    badge.setElevation(8 * dp);
+    return cell;
+  }
+
+  private void arrangeHomeGrid() {
+    int[][] rows = {
+      { BTN1_ID,  BTN3_ID  },   // Arcade, 2 Player
+      { BTN2_ID,  BTN17_ID },   // Puzzle, Daily Puzzle
+      { BTN15_ID, BTN16_ID },   // High Scores, Help & About
+      { BTN4_ID,  BTN14_ID },   // Options, Exit
+    };
+    float dp = getResources().getDisplayMetrics().density;
+    // The home screen art is 3:4, letterboxed in the middle: each button
+    // takes a little under half its width.
+    int screenW = getResources().getDisplayMetrics().widthPixels;
+    int screenH = getResources().getDisplayMetrics().heightPixels;
+    int artW    = Math.min(screenW, (screenH * 3) / 4);
+    int cellW   = Math.min((int) (artW * 0.42f), (int) (200 * dp));
+    int margin  = (int) (5 * dp);
+    LinearLayout grid = new LinearLayout(this);
+    grid.setId(BTN18_ID);
+    grid.setOrientation(LinearLayout.VERTICAL);
+    for (int[] row : rows) {
+      LinearLayout line = new LinearLayout(this);
+      line.setOrientation(LinearLayout.HORIZONTAL);
+      line.setGravity(Gravity.CENTER);
+      for (int id : row) {
+        View v = myLayout.findViewById(id);
+        if (!(v instanceof Button)) {
+          continue;
+        }
+        Button b = (Button) v;
+        myLayout.removeView(b);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
+        b.setSingleLine(true);
+        b.setWidth(cellW);
+        b.setTranslationY(0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+            cellW, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(margin, margin, margin, margin);
+        if (id == BTN17_ID) {
+          line.addView(withDailyBadge(b), lp);
+        }
+        else {
+          line.addView(b, lp);
         }
       }
-    });
+      // The Daily Puzzle's badge hangs over its button's corner.
+      line.setClipChildren(false);
+      line.setClipToPadding(false);
+      grid.addView(line, new LinearLayout.LayoutParams(
+          LinearLayout.LayoutParams.WRAP_CONTENT,
+          LinearLayout.LayoutParams.WRAP_CONTENT));
+    }
+    grid.setClipChildren(false);
+    grid.setClipToPadding(false);
+    LayoutParams params = new LayoutParams(LayoutParams.WRAP_CONTENT,
+                                           LayoutParams.WRAP_CONTENT);
+    params.addRule(RelativeLayout.CENTER_IN_PARENT);
+    myLayout.addView(grid, params);
   }
 
   /**
@@ -1085,6 +1245,87 @@ public class HomeScreen extends Activity {
       myModPlayer.destroyMusicPlayer();
     }
     myModPlayer = null;
+    unwatchMenuMusic();
+  }
+
+  /** Screens that share the home screen's music. */
+  private boolean isMenuScreen(Activity a) {
+    return (a == this) || (a instanceof HelpActivity) ||
+           (a instanceof PreferencesActivity);
+  }
+
+  /**
+   * Keep the menu music going across the home screen, Help & About and
+   * Options.  Each is its own activity, and pausing in onPause stopped
+   * the music (and gave up audio focus) every time one opened.
+   */
+  private void watchMenuMusic() {
+    if (menuMusicWatch != null) {
+      return;
+    }
+    menuScreensStarted = 0;
+    menuMusicWatch = new android.app.Application.ActivityLifecycleCallbacks() {
+      @Override
+      public void onActivityStarted(Activity a) {
+        if (isMenuScreen(a)) {
+          menuScreensStarted++;
+        }
+      }
+      @Override
+      public void onActivityResumed(Activity a) {
+        if (myModPlayer == null) {
+          return;
+        }
+        if (a instanceof ScrollingCredits) {
+          myModPlayer.pausePlay();         // Credits plays its own song.
+        }
+        else if ((a != HomeScreen.this) && isMenuScreen(a)) {
+          // Back from Credits, or back to the app on Help or Options.
+          myModPlayer.setMusicOn(Prefs.get(a)
+              .getBoolean(OptionsMenus.KEY_MUSIC, true));
+          myModPlayer.unPausePlay();
+        }
+      }
+      @Override
+      public void onActivityStopped(Activity a) {
+        if (isMenuScreen(a)) {
+          menuScreensStarted = Math.max(0, menuScreensStarted - 1);
+          if ((menuScreensStarted == 0) && (myModPlayer != null)) {
+            myModPlayer.pausePlay();         // the app left the screen
+          }
+        }
+      }
+      @Override public void onActivityCreated(Activity a, Bundle b) {}
+      @Override public void onActivityPaused(Activity a) {}
+      @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
+      @Override public void onActivityDestroyed(Activity a) {}
+    };
+    getApplication().registerActivityLifecycleCallbacks(menuMusicWatch);
+    /*
+     * Music turned on or off in Options takes effect at once, now that
+     * the music keeps playing behind the Options screen.
+     */
+    musicPrefWatch = (sp, key) -> {
+      if (OptionsMenus.KEY_MUSIC.equals(key) && (myModPlayer != null)) {
+        boolean on = sp.getBoolean(key, true);
+        myModPlayer.setMusicOn(on);
+        if (on) {
+          myModPlayer.unPausePlay();
+        }
+      }
+    };
+    Prefs.get(this).registerOnSharedPreferenceChangeListener(musicPrefWatch);
+  }
+
+  private void unwatchMenuMusic() {
+    if (menuMusicWatch != null) {
+      getApplication().unregisterActivityLifecycleCallbacks(menuMusicWatch);
+      menuMusicWatch = null;
+    }
+    if (musicPrefWatch != null) {
+      Prefs.get(this).unregisterOnSharedPreferenceChangeListener(musicPrefWatch);
+      musicPrefWatch = null;
+    }
   }
 
   /**
@@ -1406,6 +1647,8 @@ public class HomeScreen extends Activity {
     removeViewByID(BTN14_ID);
     removeViewByID(BTN15_ID);
     removeViewByID(BTN16_ID);
+    removeViewByID(BTN17_ID);
+    removeViewByID(BTN18_ID);
   }
 
   @Override
@@ -1432,6 +1675,7 @@ public class HomeScreen extends Activity {
   public void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
     BackKey.handle(this, this::backKeyPress);
+    watchMenuMusic();
     Stats.init(this);
     shownLanguage = LocaleHelper.getLanguage(this);
     finished = false;
@@ -1510,9 +1754,14 @@ public class HomeScreen extends Activity {
   @Override
   public void onPause() {
     super.onPause();
-    if (myModPlayer != null) {
-      myModPlayer.pausePlay();
-    }
+    // The music pauses in onActivityStopped (see watchMenuMusic), not
+    // here, so it keeps playing when Help & About or Options opens.
+  }
+
+  @Override
+  protected void onDestroy() {
+    unwatchMenuMusic();
+    super.onDestroy();
   }
 
   @Override
@@ -1588,6 +1837,24 @@ public class HomeScreen extends Activity {
       View child = myLayout.getChildAt(i);
       if (child instanceof Button) {
         child.setFocusableInTouchMode(false);
+      }
+      else if ((child instanceof LinearLayout) && (child.getId() == BTN18_ID)) {
+        // The main menu's grid: its rows of buttons.
+        LinearLayout grid = (LinearLayout) child;
+        for (int r = 0; r < grid.getChildCount(); r++) {
+          View line = grid.getChildAt(r);
+          if (line instanceof LinearLayout) {
+            LinearLayout l = (LinearLayout) line;
+            for (int c = 0; c < l.getChildCount(); c++) {
+              View cell = l.getChildAt(c);
+              if (cell instanceof FrameLayout) {
+                // The Daily Puzzle: its button, under its badge.
+                cell = ((FrameLayout) cell).getChildAt(0);
+              }
+              cell.setFocusableInTouchMode(false);
+            }
+          }
+        }
       }
     }
     if (myLayout.isInTouchMode()) {
@@ -1695,6 +1962,21 @@ public class HomeScreen extends Activity {
    * default, existing, or saved values depending on whether the
    * application is already running or is passed a bundle.
    */
+  /** Play today's Daily Puzzle (see DailyPuzzle). */
+  private void startDailyPuzzle() {
+    finished = true;
+    cleanUp();
+    String date = DailyPuzzle.today();
+    Intent intent = new Intent(this, FrozenBubble.class);
+    // The editor action: a running game screen takes the new level.
+    intent.setAction(FrozenBubble.EDITORACTION);
+    intent.putExtra("levels", DailyPuzzle.levelData(date));
+    intent.putExtra("startingLevel", 0);
+    intent.putExtra(DailyPuzzle.EXTRA_DATE, date);
+    startActivity(intent);
+    finish();
+  }
+
   private void startFrozenBubble() {
     finished = true;
     /*

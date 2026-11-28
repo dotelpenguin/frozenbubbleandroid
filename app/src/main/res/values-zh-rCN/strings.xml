@@ -127,13 +127,32 @@
   <string name="cheat_on">已解锁全部关卡</string>
   <string name="cheat_off">关卡已重新锁定</string>
   <string name="level_select_page">第 %1$d 页，共 %2$d 页</string>
-  <string name="level_select_best">第 %1$d 关 – 最佳：%2$d 发，%3$s (%4$s)</string>
-  <string name="level_select_not_done">第 %1$d 关 – 尚未通关</string>
+  <!-- Under each level in Choose Level: its best score. -->
+  <plurals name="level_select_cell_shots">
+    <item quantity="other">%d 发</item>
+  </plurals>
+  <string name="level_select_pack_stars">%1$d / %2$d ★</string>
+  <plurals name="level_select_stars_desc">
+    <item quantity="other">%d 颗星</item>
+  </plurals>
   <string name="fx_pop">爆破火花</string>
   <string name="fx_fade">下落淡出</string>
   <string name="fx_wobble">碰撞晃动</string>
   <string name="fx_shake">屏幕震动</string>
   <string name="fx_trail">射击拖尾</string>
+  <string name="fx_beat">随节拍律动</string>
+  <string name="fx_hold_hint">长按进行设置</string>
+  <string name="fx_beat_strength">强度</string>
+  <string name="fx_subtle">轻微</string>
+  <string name="fx_normal">正常</string>
+  <string name="fx_strong">强烈</string>
+  <string name="fx_beat_pulses">律动</string>
+  <string name="fx_fewer">较少</string>
+  <string name="fx_more">较多</string>
+  <string name="fx_beat_timing">时间偏移</string>
+  <string name="fx_beat_timing_value" formatted="true">%1$+d 毫秒</string>
+  <string name="fx_beat_timing_help">律动偏早？向右拖。偏晚？向左拖。蓝牙耳机会自动补偿。</string>
+  <string name="fx_preview_no_music">音乐已关闭：打开音乐即可看到律动。</string>
   <string name="fx_guide">瞄准辅助线</string>
   <string name="fx_vibrate">振动</string>
   <string name="opt_compressor">压缩器（双人）</string>
@@ -209,7 +228,6 @@
   <string name="pack_title_level">%1$s – 第 %2$d 关</string>
   <string name="pack_caption">关卡包</string>
   <string name="restart_level">重新开始本关</string>
-  <string name="level_select_tap">点击关卡即可开始</string>
   <string name="game_over">游戏结束</string>
   <string name="sum_new_best">新纪录！</string>
   <string name="sum_rank">排行榜第 %1$d 名</string>
@@ -220,4 +238,21 @@
   <string name="sum_shots">发射</string>
   <string name="sum_time">时间</string>
   <string name="play_again">再玩一次</string>
+  <!-- Level cleared, the Daily Puzzle. -->
+  <string name="level_done">第 %1$d 关通过！</string>
+  <string name="next_level">下一关</string>
+  <string name="level_continue">继续</string>
+  <string name="sum_par">标准杆</string>
+  <string name="sum_best">最佳</string>
+  <string name="home_daily">每日谜题</string>
+  <string name="home_daily_new">每日谜题，今天尚未完成</string>
+  <string name="home_daily_done">每日谜题，今天已完成</string>
+  <string name="daily_done">每日谜题完成！</string>
+  <string name="daily_best_today">今日最佳：%1$s</string>
+  <string name="st_daily_solved">已完成</string>
+  <string name="st_daily_streak">连续天数</string>
+  <string name="st_daily_best_streak">最长连续</string>
+  <plurals name="daily_streak_days">
+    <item quantity="other">连续 %d 天</item>
+  </plurals>
 </resources>

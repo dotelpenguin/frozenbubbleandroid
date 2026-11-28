@@ -32,7 +32,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 /**
- * Puzzle level select: a paged grid of level bubbles, 20 to a page.
+ * Puzzle level select: a paged grid of level bubbles, 15 to a page,
+ * each with its stars (1 to 3, against the level's par) and best score
+ * (fewest shots) under it, and the pack's star total by its name.
  * <ul>
  * <li>Unlocked levels show a preview; tapping one plays it (replacing a
  *     saved Puzzle game).
@@ -58,7 +60,7 @@ public class LevelSelect {
   }
 
   private static final int COLS     = 5;
-  private static final int ROWS     = 4;
+  private static final int ROWS     = 3;
   private static final int PER_PAGE = COLS * ROWS;
 
   /** Settings key: all levels unlocked. */
@@ -102,19 +104,98 @@ public class LevelSelect {
   private LevelManager levels;
   private TextView packLabel;
   private TextView packDots;
+  private TextView packStars;
+  /** Each level's par (shots for 3 stars; 0: none), see LevelPacks. */
+  private int[] pars = new int[0];
 
   private int page;
   private int selected;
 
   private final TextView[] cells = new TextView[PER_PAGE];
+  /** The best score under each level bubble ("14 shots"). */
+  private final TextView[] cellScores = new TextView[PER_PAGE];
   private TextView pageLabel;
-  private TextView info;
   private Button   prev, next;
   private AlertDialog dialog;
   private TextView    titleView;
   /** Taps on frozen levels, for cheat mode. */
   private int  lockedTaps    = 0;
   private long lastLockedTap = 0;
+
+  /**
+   * The current level's mark: a gold ring on its bubble's edge with a
+   * soft gold glow just outside it (drawn past the bubble's bounds; the
+   * rows don't clip it).
+   */
+  private static final class CurrentRing extends android.graphics.drawable.Drawable {
+    private final android.graphics.Paint ring =
+        new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.Paint glow =
+        new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+    private final float dp;
+
+    CurrentRing(float dp) {
+      this.dp = dp;
+      ring.setStyle(android.graphics.Paint.Style.STROKE);
+      ring.setStrokeWidth(3 * dp);
+      ring.setColor(STAR_COLOR);
+    }
+
+    @Override
+    public void draw(android.graphics.Canvas canvas) {
+      android.graphics.Rect b = getBounds();
+      float cx = b.exactCenterX(), cy = b.exactCenterY();
+      float r  = Math.min(b.width(), b.height()) / 2f;
+      float outer = r + (7 * dp);
+      glow.setShader(new android.graphics.RadialGradient(cx, cy, outer,
+          new int[] { 0x00FFD34D, 0x00FFD34D, 0xB0FFD34D, 0x00FFD34D },
+          new float[] { 0f, (r - (2 * dp)) / outer, r / outer, 1f },
+          android.graphics.Shader.TileMode.CLAMP));
+      canvas.drawCircle(cx, cy, outer, glow);
+      canvas.drawCircle(cx, cy, r - (1.5f * dp), ring);
+    }
+
+    @Override public void setAlpha(int alpha) { }
+    @Override public void setColorFilter(android.graphics.ColorFilter cf) { }
+    @Override
+    @SuppressWarnings("deprecation")
+    public int getOpacity() {
+      return android.graphics.PixelFormat.TRANSLUCENT;
+    }
+  }
+
+  /** Gold, for the stars. */
+  private static final int STAR_COLOR = 0xFFFFD34D;
+
+  private int parOf(int level) {
+    return ((level >= 0) && (level < pars.length)) ? pars[level] : 0;
+  }
+
+  /** "★★☆" for 2 stars. */
+  private static String starText(int stars) {
+    StringBuilder sb = new StringBuilder();
+    for (int i = 0; i < 3; i++) {
+      sb.append((i < stars) ? '\u2605' : '\u2606');
+    }
+    return sb.toString();
+  }
+
+  /** The pack's stars: { earned, possible } (levels with a par only). */
+  private int[] packStarTotal() {
+    int earned = 0, possible = 0;
+    for (int level = 0; level < numLevels; level++) {
+      int par = parOf(level);
+      if (par <= 0) {
+        continue;
+      }
+      possible += 3;
+      HighscoreDO b = best.get(level);
+      if (b != null) {
+        earned += LevelPacks.stars(b.getShots(), par);
+      }
+    }
+    return new int[] { earned, possible };
+  }
 
   public LevelSelect(Activity activity, Host host) {
     this.activity  = activity;
@@ -129,6 +210,7 @@ public class LevelSelect {
     levels    = LevelPacks.levels(activity, id);
     numLevels = (levels != null) ? Math.max(1, levels.getNumLevels()) : 1;
     best      = loadBestScores(activity, id);
+    pars      = LevelPacks.pars(activity, id);
     int bestCompleted = -1;
     for (int level : best.keySet()) {
       bestCompleted = Math.max(bestCompleted, level);
@@ -189,6 +271,7 @@ public class LevelSelect {
 
     LinearLayout box = new LinearLayout(activity);
     box.setOrientation(LinearLayout.VERTICAL);
+    box.setClipChildren(false);   // the current level's glow
     box.setGravity(Gravity.CENTER_HORIZONTAL);
     int pad = (int) (8 * dp);
     box.setPadding(pad, pad, pad, pad);
@@ -239,6 +322,9 @@ public class LevelSelect {
       OptionsMenus.styleText(packLabel, 20);
       packDots = new TextView(activity);
       OptionsMenus.styleText(packDots, 11);
+      packStars = new TextView(activity);
+      OptionsMenus.styleText(packStars, 14);
+      packStars.setTextColor(STAR_COLOR);
       LinearLayout middle = new LinearLayout(activity);
       middle.setOrientation(LinearLayout.VERTICAL);
       middle.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -246,6 +332,7 @@ public class LevelSelect {
       middle.addView(caption);
       middle.addView(packLabel);
       middle.addView(packDots);
+      middle.addView(packStars);
       middle.setOnClickListener(v -> {
         host.click();
         switchPack(1);
@@ -263,6 +350,7 @@ public class LevelSelect {
       LinearLayout row = new LinearLayout(activity);
       row.setOrientation(LinearLayout.HORIZONTAL);
       row.setGravity(Gravity.CENTER_HORIZONTAL);
+      row.setClipChildren(false);   // the current level's glow
       for (int c = 0; c < COLS; c++) {
         final int index = (r * COLS) + c;
         TextView t = new TextView(activity);
@@ -271,10 +359,31 @@ public class LevelSelect {
         t.setTypeface(null, Typeface.BOLD);
         t.setShadowLayer(4, 1, 1, Color.BLACK);
         t.setOnClickListener(v -> choose((page * PER_PAGE) + index));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(cell, cell);
+        TextView score = new TextView(activity);
+        score.setGravity(Gravity.CENTER);
+        score.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 11);
+        score.setTextColor(0xFFDDEEFF);
+        score.setShadowLayer(3, 1, 1, Color.BLACK);
+        score.setMaxLines(2);
+        score.setLineSpacing(0, 0.9f);
+        score.setOnClickListener(v -> choose((page * PER_PAGE) + index));
+        // The bubble, with its best score under it.
+        LinearLayout column = new LinearLayout(activity);
+        column.setClipChildren(false);
+        column.setOrientation(LinearLayout.VERTICAL);
+        column.setGravity(Gravity.CENTER_HORIZONTAL);
+        column.addView(t, new LinearLayout.LayoutParams(cell, cell));
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+            cell + (2 * gap), LinearLayout.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = (int) (2 * dp);
+        column.addView(score, slp);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.setMargins(gap, gap, gap, gap);
-        row.addView(t, lp);
+        row.addView(column, lp);
         cells[index] = t;
+        cellScores[index] = score;
       }
       box.addView(row);
     }
@@ -302,10 +411,6 @@ public class LevelSelect {
     nav.addView(next);
     box.addView(nav);
 
-    info = new TextView(activity);
-    OptionsMenus.styleText(info, 15);
-    info.setTypeface(null, Typeface.NORMAL);
-    box.addView(info);
 
     Button back = MenuButtons.create(activity, R.string.back, v -> {
       host.click();
@@ -384,17 +489,54 @@ public class LevelSelect {
         dots.append(id.equals(pack) ? '●' : '○');
       }
       packDots.setText(dots);
+      int[] total = packStarTotal();
+      packStars.setText((total[1] > 0) ?
+          activity.getString(R.string.level_select_pack_stars,
+                             total[0], total[1]) : "");
     }
     boolean hd = !Prefs.get(activity)
         .getBoolean(GameView.KEY_ORIGINAL_ART, false);
     for (int i = 0; i < PER_PAGE; i++) {
       int level = (page * PER_PAGE) + i;
       TextView t = cells[i];
+      TextView under = cellScores[i];
       if (level >= numLevels) {
         t.setVisibility(android.view.View.INVISIBLE);
+        under.setVisibility(android.view.View.INVISIBLE);
         continue;
       }
       t.setVisibility(android.view.View.VISIBLE);
+      under.setVisibility(android.view.View.VISIBLE);
+      // Stars and best score under the bubble; blank (keeping the
+      // row's height) for levels not completed yet.
+      HighscoreDO levelBest = best.get(level);
+      if (levelBest != null) {
+        int shots = levelBest.getShots();
+        int stars = LevelPacks.stars(shots, parOf(level));
+        String shotsText = activity.getResources().getQuantityString(
+            R.plurals.level_select_cell_shots, shots, shots);
+        if (stars > 0) {
+          android.text.SpannableStringBuilder sb =
+              new android.text.SpannableStringBuilder();
+          sb.append(starText(stars));
+          sb.setSpan(new android.text.style.ForegroundColorSpan(STAR_COLOR),
+                     0, sb.length(), 0);
+          sb.setSpan(new android.text.style.RelativeSizeSpan(1.25f),
+                     0, sb.length(), 0);
+          sb.append('\n').append(shotsText);
+          under.setText(sb);
+          under.setContentDescription(activity.getResources().getQuantityString(
+              R.plurals.level_select_stars_desc, stars, stars) + ", " + shotsText);
+        }
+        else {
+          under.setText(" \n" + shotsText);
+          under.setContentDescription(shotsText);
+        }
+      }
+      else {
+        under.setText(" \n ");
+        under.setContentDescription(null);
+      }
       t.setText(Integer.toString(level + 1));
       int color = level % BUBBLE.length;
       boolean open = level <= highest;
@@ -413,9 +555,14 @@ public class LevelSelect {
       // Yellow: the highest level reached (not completed yet).
       t.setTextColor((level == reached && !best.containsKey(level))
                      ? 0xFFFFE14D : Color.WHITE);
+      // The current level: a gold ring and glow round its bubble, and a
+      // gold number (the bubble keeps its size, so nothing is cut off).
       boolean isSelected = (level == selected);
-      t.setScaleX(isSelected ? 1.22f : 1f);
-      t.setScaleY(isSelected ? 1.22f : 1f);
+      if (isSelected) {
+        t.setTextColor(STAR_COLOR);
+      }
+      t.setForeground(isSelected ? new CurrentRing(
+          activity.getResources().getDisplayMetrics().density) : null);
     }
     int pages = ((numLevels - 1) / PER_PAGE) + 1;
     pageLabel.setText(activity.getString(R.string.level_select_page,
@@ -424,20 +571,5 @@ public class LevelSelect {
     next.setEnabled(page < pages - 1);
     prev.setAlpha(prev.isEnabled() ? 1f : 0.4f);
     next.setAlpha(next.isEnabled() ? 1f : 0.4f);
-
-    // "Tap a level to play", and the best score of the level reached.
-    String line;
-    HighscoreDO score = best.get(selected);
-    if (score != null) {
-      long secs = score.getTime() / 1000;
-      line = activity.getString(R.string.level_select_best,
-          selected + 1, score.getShots(),
-          String.format(java.util.Locale.ROOT, "%d:%02d", secs / 60, secs % 60),
-          score.getName());
-    }
-    else {
-      line = activity.getString(R.string.level_select_not_done, selected + 1);
-    }
-    info.setText(activity.getString(R.string.level_select_tap) + "\n" + line);
   }
 }

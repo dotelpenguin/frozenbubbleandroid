@@ -420,6 +420,17 @@ public class HighScores {
     }
 
     // Arcade.
+    // The Daily Puzzle: solved, the streak, the best streak.
+    box.addView(heading(R.string.home_daily));
+    box.addView(statRow(activity.getString(R.string.st_daily_solved),
+                        count(DailyPuzzle.wins(activity))));
+    int dailyStreak = DailyPuzzle.streak(activity);
+    box.addView(statRow(activity.getString(R.string.st_daily_streak),
+                        (dailyStreak > 0) ? count(dailyStreak) : "–"));
+    int bestStreak = DailyPuzzle.bestStreak(activity);
+    box.addView(statRow(activity.getString(R.string.st_daily_best_streak),
+                        (bestStreak > 0) ? count(bestStreak) : "–"));
+
     box.addView(heading(R.string.home_arcade));
     box.addView(statRow(activity.getString(R.string.st_games),
                         count(Stats.get(Stats.ARCADE_GAMES))));

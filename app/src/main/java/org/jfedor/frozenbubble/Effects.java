@@ -40,6 +40,21 @@ public class Effects {
   public static final String KEY_GUIDE   = "effect_aiming_guide";
   public static final String KEY_TRAIL   = "effect_shot_trail";
   public static final String KEY_VIBRATE = "effect_vibration";
+  public static final String KEY_BEAT    = "effect_beat_pulse";
+  /* The Beat Pulse menu (hold Beat Pulse in Effects). */
+  public static final String KEY_BEAT_STRENGTH = "effect_beat_strength";  // 0..2
+  public static final String KEY_BEAT_PULSES   = "effect_beat_pulses";    // 0..2
+  public static final String KEY_BEAT_OFFSET   = "effect_beat_offset_ms"; // -150..150
+  public static final int    DEF_BEAT_STRENGTH = 1;   // Normal
+  public static final int    DEF_BEAT_PULSES   = 1;   // Normal
+  public static final int    BEAT_OFFSET_MIN   = -150;
+  public static final int    BEAT_OFFSET_MAX   = 150;
+  /* Subtle, Normal, Strong: how much a bubble swells on a strong hit. */
+  private static final double[] BEAT_SWELLS    = { 0.04, 0.07, 0.11 };
+  /* Fewer, Normal, More: how big a jump in the bass is a hit, and the
+   * least time between hits. */
+  private static final double[] BEAT_RISES     = { 3.0, 2.2, 1.7 };
+  private static final int[]    BEAT_GAPS_MS   = { 220, 140, 100 };
 
   public static final boolean DEF_POP     = true;
   public static final boolean DEF_FADE    = true;
@@ -48,6 +63,7 @@ public class Effects {
   public static final boolean DEF_GUIDE   = false;
   public static final boolean DEF_TRAIL   = false;
   public static final boolean DEF_VIBRATE = false;
+  public static final boolean DEF_BEAT    = true;
 
   static volatile boolean popSparkles  = DEF_POP;
   static volatile boolean fallingFade  = DEF_FADE;
@@ -56,6 +72,23 @@ public class Effects {
   static volatile boolean aimingGuide  = DEF_GUIDE;
   static volatile boolean shotTrail    = DEF_TRAIL;
   static volatile boolean vibration    = DEF_VIBRATE;
+  static volatile boolean beatPulse    = DEF_BEAT;
+
+  /*
+   * Beat pulse: the bubbles swell together on the song's bass hits (bass
+   * drum, deep bass notes).  The latest hits are copied for each frame.
+   */
+  private static final long[]  sHitAt     = new long[8];
+  private static final float[] sHitLevel  = new float[8];
+  private static int           sHits      = 0;
+  private static long          sFrameNanos = 0;
+  /** How much a bubble swells on a strong bass hit (Strength). */
+  static volatile double BEAT_BUBBLE_SWELL = BEAT_SWELLS[DEF_BEAT_STRENGTH];
+  /** Timing: shows the pulses this much later (negative: earlier). */
+  private static volatile long beatOffsetNanos = 0;
+  /** A bass hit's swell: up in 25 ms, then dies away (about 140 ms). */
+  static final double BASS_RISE_NANOS  = 25e6;
+  static final double BASS_DECAY_NANOS = 140e6;
 
   private static Vibrator sVibrator = null;
 
@@ -76,6 +109,49 @@ public class Effects {
     sVibrator.vibrate(ms);
   }
 
+  /** Each frame, before drawing: the song's latest bass hits. */
+  public static void updateBeat() {
+    sFrameNanos = System.nanoTime() - beatOffsetNanos;
+    sHits = beatPulse ?
+        com.peculiargames.andmodplug.PlayerThread.bassHits(sHitAt, sHitLevel) : 0;
+  }
+
+  /** The bubbles' swell from the bass hits, 0 to 1 (all together). */
+  static double bassPush() {
+    return push(sFrameNanos, sHitAt, sHitLevel, sHits);
+  }
+
+  private static final long[]  sPreviewAt    = new long[8];
+  private static final float[] sPreviewLevel = new float[8];
+
+  /**
+   * For the Beat Pulse menu's preview: how big a bubble is drawn now
+   * (1 = normal), with the current Strength, Pulses and Timing, whether
+   * Beat Pulse is on or not.  On the UI thread.
+   */
+  public static float previewScale() {
+    int n = com.peculiargames.andmodplug.PlayerThread.bassHits(
+        sPreviewAt, sPreviewLevel);
+    double p = push(System.nanoTime() - beatOffsetNanos,
+                    sPreviewAt, sPreviewLevel, n);
+    return (float) (1. + (BEAT_BUBBLE_SWELL * p));
+  }
+
+  /** The swell, 0 to 1, at time t from the given bass hits. */
+  private static double push(long t, long[] at, float[] level, int hits) {
+    double push = 0;
+    for (int i = 0; i < hits; i++) {
+      double dt = t - at[i];
+      if ((dt < 0) || (dt > 6 * BASS_DECAY_NANOS)) {
+        continue;               // not heard yet, or long gone
+      }
+      double p = (dt < BASS_RISE_NANOS) ? (dt / BASS_RISE_NANOS) :
+          Math.exp(-(dt - BASS_RISE_NANOS) / BASS_DECAY_NANOS);
+      push = Math.max(push, p * level[i]);
+    }
+    return push;
+  }
+
   /** Read the effect settings and get the vibrator. */
   public static void init(Context context) {
     if (sVibrator == null) {
@@ -93,6 +169,22 @@ public class Effects {
     return (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) &&
         Prefs.get(context)
             .getBoolean(GameView.KEY_GPU_RENDERING, true);
+  }
+
+  /**
+   * Beat Pulse is on unless the phone asks for less motion ("Remove
+   * animations" in Android's accessibility settings); the player can
+   * still turn it on.
+   */
+  public static boolean beatDefault(Context context) {
+    try {
+      float scale = android.provider.Settings.Global.getFloat(
+          context.getContentResolver(),
+          android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
+      return (scale != 0f) && DEF_BEAT;
+    } catch (RuntimeException e) {
+      return DEF_BEAT;
+    }
   }
 
   /** <code>false</code> with Point To Shoot, where there's no aiming. */
@@ -119,6 +211,19 @@ public class Effects {
     aimingGuide  = aimingUsed(context) && sp.getBoolean(KEY_GUIDE, DEF_GUIDE);
     shotTrail    = gpu && sp.getBoolean(KEY_TRAIL,   DEF_TRAIL);
     vibration    = sp.getBoolean(KEY_VIBRATE, DEF_VIBRATE);
+    beatPulse    = gpu && sp.getBoolean(KEY_BEAT, beatDefault(context));
+    int strength = Math.max(0, Math.min(2, sp.getInt(KEY_BEAT_STRENGTH,
+                                                     DEF_BEAT_STRENGTH)));
+    int pulses   = Math.max(0, Math.min(2, sp.getInt(KEY_BEAT_PULSES,
+                                                     DEF_BEAT_PULSES)));
+    BEAT_BUBBLE_SWELL = BEAT_SWELLS[strength];
+    com.peculiargames.andmodplug.PlayerThread.setBassSensitivity(
+        BEAT_RISES[pulses], BEAT_GAPS_MS[pulses]);
+    beatOffsetNanos = Math.max(BEAT_OFFSET_MIN, Math.min(BEAT_OFFSET_MAX,
+        sp.getInt(KEY_BEAT_OFFSET, 0))) * 1000000L;
+    if (!beatPulse) {
+      sHits = 0;
+    }
     if (!screenShake) {
       sShakeTicks = 0;
     }

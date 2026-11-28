@@ -67,7 +67,8 @@ public abstract class GameScreen {
     GAME_START,
     GAME_EXIT,
     NEXT_SONG,
-    PACK_COMPLETE;   // the last level of a Puzzle pack was won
+    PACK_COMPLETE,   // the last level of a Puzzle pack was won
+    LEVEL_COMPLETE;  // a Puzzle level was won: show its stars and stats
   }
 
   public static enum gameEnum {
