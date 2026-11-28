@@ -364,7 +364,15 @@ public class FrozenBubble extends Activity
         return t;
       });
   private volatile int lastSongIndex       = -1;  // index of the song playing
-  private volatile int songSkip            = 0;   // songs skipped this game
+  /*
+   * Shuffled song order, kept for the life of the app so it carries on
+   * across levels, games and screen changes.  Every song plays once
+   * before any repeats; a new launch starts a new shuffle.
+   */
+  private static final Random songRandom   = new Random();
+  private static int[]        songOrder    = null;
+  private static int          songOrderPos = 0;
+  private static boolean      songOrderCustom;
   private OrientationEventListener myOrientationEventListener = null;
 
   private final int[] MODlist = {
@@ -1519,9 +1527,6 @@ public class FrozenBubble extends Activity
       if (myModPlayer == null) {
         return;
       }
-      if (songsSequential()) {
-        songSkip++;
-      }
       playSong(true, true);
     });
   }
@@ -1543,23 +1548,12 @@ public class FrozenBubble extends Activity
     boolean   useCustom   = !customSongs.isEmpty();
     int       count       = useCustom ? customSongs.size() : MODlist.length;
     /*
-     * Ascertain which song to play.  For a single player game, the song
-     * is based on the current level.  For an arcade game, a two player
-     * game, or if the game thread has been destroyed, the song is
-     * selected at random.  A skip moves on to the next song in the list.
+     * Every new song (a new level or game, a resumed game, the next-song
+     * button, or the end of a song) is the next one in a shuffled order.
+     * Puzzle used to pick by level number, so resuming a level, or
+     * replaying the pack, always started with the same song.
      */
-    GameThread game       = mGameThread;   // may be cleared meanwhile
-    boolean    sequential = !arcadeGame && (game != null) && (numPlayers == 1);
-    int index;
-    if (skip && (lastSongIndex >= 0)) {
-      index = (lastSongIndex + 1) % count;
-    }
-    else if (sequential) {
-      index = (game.getCurrentLevelIndex() + songSkip) % count;
-    }
-    else {
-      index = new Random().nextInt(count);
-    }
+    int index = nextSongIndex(count, useCustom);
     int modNow = index % MODlist.length;
     /*
      * Determine whether to create a music player or load the song.
@@ -1598,6 +1592,39 @@ public class FrozenBubble extends Activity
       }
     }
     allowUnpause = true;
+  }
+
+  /**
+   * The next song in the shuffled order.  A new order is shuffled when
+   * the list runs out, and when the list changes (the music folder or
+   * its songs, or switching to the built-in songs).  A new order never
+   * starts with the song that just played.
+   * @param count - the number of songs in the list.
+   * @param custom - <code>true</code> for the player's own songs.
+   * @return the index of the song to play.
+   */
+  private static synchronized int nextSongIndex(int count, boolean custom) {
+    boolean changed = (songOrder == null) || (songOrder.length != count) ||
+                      (songOrderCustom != custom);
+    if (changed || (songOrderPos >= songOrder.length)) {
+      int last = (!changed && (count > 0)) ? songOrder[count - 1] : -1;
+      int[] order = new int[count];
+      for (int i = 0; i < count; i++) {
+        order[i] = i;
+      }
+      for (int i = count - 1; i > 0; i--) {   // Fisher-Yates shuffle
+        int j = songRandom.nextInt(i + 1);
+        int t = order[i]; order[i] = order[j]; order[j] = t;
+      }
+      if ((count > 1) && (order[0] == last)) {
+        int j = 1 + songRandom.nextInt(count - 1);
+        int t = order[0]; order[0] = order[j]; order[j] = t;
+      }
+      songOrder       = order;
+      songOrderPos    = 0;
+      songOrderCustom = custom;
+    }
+    return songOrder[songOrderPos++];
   }
 
   /**

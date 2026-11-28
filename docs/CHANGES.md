@@ -115,6 +115,10 @@ Java packages keep their original names (the Gradle `namespace`).
   music folder; songs with no bank are skipped.  Bring your own songs
   and banks.  Built with AdPlug's ROL player and the Nuked OPL3
   emulator (LGPL 2.1; see `app/src/main/cpp/adplug/README.md`).
+- Songs play in a **shuffled order**, in every mode: each song once
+  before any repeats, and a new shuffle each time the game starts.
+  (Puzzle used to pick the song by level number, so a resumed or
+  replayed level always had the same song.)
 - A **next song** button, in 1 and 2 player games.
 - Music loops correctly after the credits; volume follows the phone's
   media volume.
