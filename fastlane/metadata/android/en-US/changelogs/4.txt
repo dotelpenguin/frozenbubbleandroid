@@ -1,0 +1,8 @@
+1.3:
+- Daily Puzzle: a new level every day, with streaks
+- Stars for every Puzzle level, and a Level cleared screen
+- Beat Pulse: bubbles pulse to the music's bass
+- New two-column menus and settings with switches
+- Tap the 1 UP sign to swap bubbles
+- Music keeps playing in Help and Options
+- Songs play in a shuffled order

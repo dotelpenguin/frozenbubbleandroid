@@ -11,7 +11,8 @@ Everything below was added from October 2026 onwards.  To see it all in git:
 
 Version: the original was 4.4 (code 54); Frozen Bubble HD starts again at
 **1.0 (code 1)**, as a new app; 1.1 (code 2) adds AdLib (.rol) songs; 1.2 (code 3) adds the frozen
-Arcade row, Pack Complete, Help & About and Stats.  The app is now
+Arcade row, Pack Complete, Help & About and Stats; 1.3 (code 4) adds
+the Daily Puzzle, stars, Level cleared!, Beat Pulse and the new menus.  The app is now
 **Frozen Bubble HD**, with its own application ID,
 `io.github.dotelpenguin.frozenbubblehd` (was `org.jfedor.frozenbubble`),
 so it installs beside the original rather than over it.  It starts with

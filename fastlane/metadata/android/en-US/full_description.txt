@@ -4,7 +4,8 @@
 <ul>
 <li>The 100 original levels, plus four new packs: Easy, Medium, Hard and Pictures (pixel-art levels).</li>
 <li>Choose any level you have reached from a grid of level previews.</li>
-<li>Best scores for every level.</li>
+<li>1 to 3 stars for every level you clear, and your best score for each.</li>
+<li>A new Daily Puzzle every day, the same for everyone, with a streak for the days in a row you solve it.</li>
 </ul>
 
 <p><b>Arcade</b></p>
@@ -29,7 +30,7 @@
 <ul>
 <li>HD art at four times the original detail, or the original pixels if you prefer.</li>
 <li>Smooth on 90 and 120 Hz screens, full screen and edge to edge.</li>
-<li>High scores, a Stats page, and optional effects: sparkles, screen shake, aiming guide and more.</li>
+<li>High scores, a Stats page, and optional effects: sparkles, screen shake, aiming guide, and Beat Pulse, which makes the bubbles pulse to the music.</li>
 <li>A colour-blind mode, three ways to aim and shoot, and seven languages: English, German, Spanish, French, Icelandic, Brazilian Portuguese and Simplified Chinese.</li>
 </ul>
 
