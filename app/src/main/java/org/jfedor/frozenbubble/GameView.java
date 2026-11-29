@@ -1378,6 +1378,7 @@ public class GameView extends SurfaceView
       drawBackground(canvas);
       if (numPlayers == 1) {
         drawBestScore(canvas);
+        drawShotsLeft(canvas);
       }
       if (mFrozenGame1 != null) {
         mFrozenGame1.paint(canvas, mDisplayScale, mPlayer1DX, mDisplayDY);
@@ -1814,6 +1815,26 @@ public class GameView extends SurfaceView
       canvas.drawText(mBestText,
                       (float) ((BEST_X * mDisplayScale) + mDisplayDX),
                       (float) ((BEST_Y * mDisplayScale) + mDisplayDY),
+                      mBestPaint);
+    }
+
+    /** "Shots left: 5", for a Puzzle level with a shot limit. */
+    private void drawShotsLeft(Canvas canvas) {
+      if (FrozenBubble.arcadeGame || (mFrozenGame1 == null)) {
+        return;
+      }
+      int left = mFrozenGame1.shotsLeft();
+      if (left < 0) {
+        return;
+      }
+      mBestPaint.setTextAlign(Paint.Align.CENTER);
+      mBestPaint.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+      mBestPaint.setTextSize((float) ((BEST_TEXT_SIZE + 3) * mDisplayScale));
+      mBestPaint.setColor((left <= 3) ? 0xFFFF8A80 : 0xFFFFE082);
+      mBestPaint.setShadowLayer((float) (2 * mDisplayScale), 0, 0, 0xE0102050);
+      canvas.drawText(mContext.getString(R.string.shots_left, left),
+                      (float) ((BEST_X * mDisplayScale) + mDisplayDX),
+                      (float) (((BEST_Y - 22) * mDisplayScale) + mDisplayDY),
                       mBestPaint);
     }
 
@@ -3584,7 +3605,12 @@ public class GameView extends SurfaceView
            */
           game1Status = gameEnum.WON;
           String daily = FrozenBubble.dailyDate;
-          if (daily != null) {
+          // One level, then a popup: the Daily Puzzle and an editor test.
+          boolean oneLevel = (daily != null) || FrozenBubble.editorTest;
+          if (FrozenBubble.editorTest) {
+            FrozenBubble.editorTestShots = mFrozenGame1.nbBubbles;
+          }
+          else if (daily != null) {
             // The Daily Puzzle: its best score and the streak.  Its one
             // level then ends like a pack (the activity shows the
             // Daily Puzzle's popup).
@@ -3595,7 +3621,7 @@ public class GameView extends SurfaceView
             lastLevelResult = levelResult();
           }
           nextLevel();
-          if (daily == null) {
+          if (!oneLevel) {
             // Wait on the next level while the activity shows the
             // level's stars and stats (Next Level, Play Again, Quit).
             // After the pack's last level, Next Level shows "Pack

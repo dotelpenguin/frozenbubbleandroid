@@ -68,6 +68,22 @@
     </activity>
 
     <activity
+      android:name="com.efortin.frozenbubble.MyLevelsActivity"
+      android:exported="false"
+      android:configChanges="keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize">
+    </activity>
+    <activity
+      android:name="com.efortin.frozenbubble.LevelEditorActivity"
+      android:exported="false"
+      android:configChanges="keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize">
+    </activity>
+    <!-- Share Pack: hands a pack's file to the app it's shared with. -->
+    <provider
+      android:name="com.efortin.frozenbubble.ShareProvider"
+      android:authorities="${applicationId}.share"
+      android:exported="false"
+      android:grantUriPermissions="true" />
+    <activity
       android:name="com.efortin.frozenbubble.HelpActivity"
       android:exported="false"
       android:configChanges="keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize"

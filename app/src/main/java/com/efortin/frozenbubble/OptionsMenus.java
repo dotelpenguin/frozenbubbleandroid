@@ -141,7 +141,11 @@ public class OptionsMenus {
   }
 
   /** One button in a category popup. */
-  private interface Item {
+  /**
+   * A row of a settings panel.  Its label is "Name: value", with an
+   * optional note on a second line ("Name: value\nnote").
+   */
+  public interface Item {
     CharSequence label();
     void         onTap();
     /** <code>false</code> to grey the button out. */
@@ -355,6 +359,11 @@ public class OptionsMenus {
     showConfirm(titleId, activity.getString(messageId), okId, onOk);
   }
 
+  /** Ask before something that can't be undone (title, message, OK). */
+  public void confirm(int titleId, CharSequence message, int okId, Runnable onOk) {
+    showConfirm(titleId, message, okId, onOk);
+  }
+
   /** Ask before restoring a backup made on <code>when</code>. */
   public void confirmRestore(String when, Runnable onOk) {
     showConfirm(R.string.restore_title,
@@ -513,6 +522,123 @@ public class OptionsMenus {
 
   private void toast(int textId) {
     Toast.makeText(activity, textId, Toast.LENGTH_SHORT).show();
+  }
+
+  /**
+   * A settings panel of the caller's own rows (e.g. the level editor's
+   * Level Rules), in the style of the Options panels.
+   */
+  public void showPanel(Runnable onClose, int titleId, Item... items) {
+    showMenu(onClose, titleId, null, items);
+  }
+
+  /** "Name: value" with a note under it, for an Item's label. */
+  public static CharSequence rowLabel(String name, String value, String note) {
+    String text = (value == null) ? name : name + ": " + value;
+    return (note == null) ? text : withNote(text, note);
+  }
+
+  /** Ask for a line of text (e.g. a pack's name); <code>done</code> gets it. */
+  public void showTextEditor(int titleId, String value,
+                             final java.util.function.Consumer<String> done) {
+    final AlertDialog dialog = new AlertDialog.Builder(activity).create();
+    LinearLayout box = new LinearLayout(activity);
+    box.setOrientation(LinearLayout.VERTICAL);
+    box.setGravity(Gravity.CENTER_HORIZONTAL);
+    int pad = (int) (12 * activity.getResources().getDisplayMetrics().density);
+    box.setPadding(pad, pad, pad, 0);
+    TextView title = new TextView(activity);
+    styleText(title, 22);
+    title.setText(titleId);
+    box.addView(title);
+    final android.widget.EditText edit = PlayerName.makeEditor(activity, value);
+    edit.setHint(null);
+    box.addView(edit);
+    Button ok = MenuButtons.create(activity, R.string.opt_done, v -> {
+      host.click();
+      String text = edit.getText().toString().trim();
+      dialog.dismiss();
+      if (!text.isEmpty()) {
+        done.accept(text);
+      }
+    });
+    Button cancel = MenuButtons.create(activity, R.string.cancel, v -> {
+      host.click();
+      dialog.dismiss();
+    });
+    box.addView(MenuButtons.column(activity, ok, cancel));
+    dialog.setView(scrolling(box));
+    hideUnder(dialog);
+    showSeeThrough(dialog);
+  }
+
+  /**
+   * Choose a number with − and + (e.g. Max Shots).  <code>zeroId</code>
+   * names the value 0 ("Off", "Auto"); <code>done</code> gets the choice.
+   */
+  public void showNumberPicker(int titleId, int value, final int max,
+                               final int zeroId,
+                               final java.util.function.IntConsumer done) {
+    final AlertDialog dialog = new AlertDialog.Builder(activity).create();
+    final float dp = activity.getResources().getDisplayMetrics().density;
+    LinearLayout box = new LinearLayout(activity);
+    box.setOrientation(LinearLayout.VERTICAL);
+    box.setGravity(Gravity.CENTER_HORIZONTAL);
+    int pad = (int) (12 * dp);
+    box.setPadding(pad, pad, pad, 0);
+    TextView title = new TextView(activity);
+    styleText(title, 22);
+    title.setText(titleId);
+    box.addView(title);
+    final int[] v = { Math.max(0, Math.min(max, value)) };
+    final TextView shown = new TextView(activity);
+    styleText(shown, 30);
+    shown.setMinWidth((int) (110 * dp));
+    final Runnable show = () -> shown.setText(
+        (v[0] == 0) ? activity.getString(zeroId) : Integer.toString(v[0]));
+    show.run();
+    Button minus = MenuButtons.create(activity, "\u2212", b -> {
+      host.click();
+      v[0] = Math.max(0, v[0] - 1);
+      show.run();
+    });
+    Button plus = MenuButtons.create(activity, "+", b -> {
+      host.click();
+      v[0] = Math.min(max, v[0] + 1);
+      show.run();
+    });
+    for (Button b : new Button[] { minus, plus }) {
+      b.setWidth((int) (b.getTextSize() * 3.5f));
+    }
+    LinearLayout row = new LinearLayout(activity);
+    row.setOrientation(LinearLayout.HORIZONTAL);
+    row.setGravity(Gravity.CENTER);
+    row.addView(minus);
+    row.addView(shown);
+    row.addView(plus);
+    box.addView(row);
+    Button ok = MenuButtons.create(activity, R.string.opt_done, b -> {
+      host.click();
+      dialog.dismiss();
+      done.accept(v[0]);
+    });
+    box.addView(MenuButtons.column(activity, ok));
+    dialog.setView(scrolling(box));
+    hideUnder(dialog);
+    showSeeThrough(dialog);
+  }
+
+  /** Only this popup shows; the category popup under it comes back after. */
+  private void hideUnder(AlertDialog dialog) {
+    final AlertDialog under = openMenu;
+    if (under != null)
+      under.hide();
+    dialog.setOnDismissListener(d -> {
+      if ((under != null) && (openMenu == under)) {
+        refresh();
+        under.show();
+      }
+    });
   }
 
   /** A settings popup with no title. */

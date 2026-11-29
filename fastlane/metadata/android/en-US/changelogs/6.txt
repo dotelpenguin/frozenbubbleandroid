@@ -1,0 +1,6 @@
+1.5:
+- My Levels: make your own Puzzle levels and packs
+- Level editor with mirror, fill, undo and a test on the real board
+- Level rules: no ceiling drop, a shot limit, par for 3 stars
+- Share packs as a file and import them
+- Your packs play like any pack, with stars and best scores

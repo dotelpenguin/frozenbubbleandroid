@@ -726,16 +726,29 @@ public class HomeScreen extends Activity {
   private void showPuzzleMenu() {
     final String slot = FrozenBubble.SAVED_MODE_PUZZLE;
     if (FrozenBubble.hasSavedGame(this, slot)) {
-      // Continue, or pick a level (which starts a new game).
+      // Continue, pick a level (which starts a new game), or My Levels.
       showModeMenu(FrozenBubble.savedGameTitle(this, slot),
           R.string.resume,      (Runnable) () -> startSavedGame(slot),
-          R.string.level_select_title, (Runnable) this::showLevelSelect);
+          R.string.level_select_title, (Runnable) this::showLevelSelect,
+          R.string.mylevels_title, (Runnable) this::startMyLevels);
     }
     else {
-      // Nothing to continue: straight to Choose Level, at the level
-      // reached.  (Its Play button is what New Game used to do.)
-      showLevelSelect();
+      // Choose Level (at the level reached), or My Levels.
+      showModeMenu(getString(R.string.home_puzzle),
+          R.string.level_select_title, (Runnable) this::showLevelSelect,
+          R.string.mylevels_title, (Runnable) this::startMyLevels);
     }
+  }
+
+  /**
+   * Puzzle › My Levels: the player's own packs and the level editor.  It
+   * replaces the home screen (as a game does), which comes back after.
+   */
+  private void startMyLevels() {
+    finished = true;
+    cleanUp();
+    startActivity(new Intent(this, MyLevelsActivity.class));
+    finish();
   }
 
   private void showLevelSelect() {
@@ -756,12 +769,8 @@ public class HomeScreen extends Activity {
       }
       @Override
       public void back() {
-        // Back to the Puzzle menu if it was shown (a saved game), else
-        // to the main menu.
-        if (FrozenBubble.hasSavedGame(HomeScreen.this,
-                                      FrozenBubble.SAVED_MODE_PUZZLE)) {
-          showPuzzleMenu();
-        }
+        // Back to the Puzzle menu.
+        showPuzzleMenu();
       }
     }).show();
   }

@@ -278,4 +278,92 @@
     <item quantity="many">%d jours d\'affilée</item>
     <item quantity="other">%d jours d\'affilée</item>
   </plurals>
+  <!-- 1.5: My Levels and the level editor. -->
+  <string name="shots_left">Tirs restants : %1$d</string>
+  <string name="level_cleared">Niveau réussi !</string>
+  <string name="editor_test_best">Meilleur test : %1$d</string>
+  <string name="editor_back_to_editor">Retour à l’éditeur</string>
+  <string name="editor_rules">Règles</string>
+  <string name="editor_grid_desc">Grille du niveau : touche ou glisse pour peindre des bulles</string>
+  <string name="editor_colour">Couleur %1$d</string>
+  <string name="editor_eraser">Gomme</string>
+  <string name="editor_undo">Annuler</string>
+  <string name="editor_mirror">Miroir</string>
+  <string name="editor_fill">Remplir</string>
+  <string name="editor_test">Tester</string>
+  <string name="editor_save">Enregistrer</string>
+  <string name="editor_hint">Touche ou glisse pour peindre · Miroir copie de l’autre côté · Remplir colore toute une zone</string>
+  <string name="editor_title">%1$s · Niveau %2$d</string>
+  <string name="editor_no_drop_short">sans descente</string>
+  <string name="editor_shots_short">max %1$d tirs</string>
+  <string name="editor_par_short">par %1$d</string>
+  <string name="editor_drop">Descente du plafond</string>
+  <string name="editor_drop_note">Le plafond descend pendant la partie</string>
+  <string name="editor_max_shots">Tirs max</string>
+  <string name="editor_max_shots_note">Niveau perdu après ce nombre</string>
+  <string name="editor_off">Non</string>
+  <string name="editor_par">Par</string>
+  <string name="editor_par_note">Tirs pour 3 étoiles · Auto : ton minimum en test</string>
+  <string name="editor_auto">Auto</string>
+  <string name="editor_auto_value">Auto · %1$d</string>
+  <string name="editor_empty">Ajoute d’abord quelques bulles.</string>
+  <string name="editor_cant_save">Impossible d’enregistrer</string>
+  <string name="editor_remove_them">Les retirer</string>
+  <string name="editor_saved">Niveau enregistré.</string>
+  <string name="editor_save_failed">Impossible d’enregistrer.</string>
+  <string name="editor_leave_title">Quitter sans enregistrer ?</string>
+  <string name="editor_leave_message">Les modifications de ce niveau seront perdues.</string>
+  <string name="editor_discard">Abandonner</string>
+  <string name="mylevels_title">Mes niveaux</string>
+  <string name="mylevels_default_name">Mon pack</string>
+  <string name="mylevels_prev_pack">Pack précédent</string>
+  <string name="mylevels_next_pack">Pack suivant</string>
+  <string name="mylevels_hint">Touche un niveau pour le modifier · maintiens-le pour jouer, copier, déplacer ou supprimer · touche le nom du pack pour le renommer</string>
+  <string name="mylevels_new_pack">Nouveau pack</string>
+  <string name="mylevels_share">Partager le pack</string>
+  <string name="mylevels_import">Importer</string>
+  <string name="mylevels_play_pack">Jouer le pack</string>
+  <string name="mylevels_level_desc">Niveau %1$d</string>
+  <string name="mylevels_new_level">Nouveau niveau</string>
+  <string name="mylevels_no_levels">Ce pack n’a pas encore de niveau.</string>
+  <string name="mylevels_full">Ce pack est plein.</string>
+  <string name="mylevels_cant_read">Impossible de lire le pack.</string>
+  <string name="mylevels_level_menu">Niveau</string>
+  <string name="mylevels_play">Jouer</string>
+  <string name="mylevels_edit">Modifier</string>
+  <string name="mylevels_copy">Copier</string>
+  <string name="mylevels_move_earlier">Avancer</string>
+  <string name="mylevels_move_later">Reculer</string>
+  <string name="mylevels_delete">Supprimer</string>
+  <string name="mylevels_delete_title">Supprimer le niveau ?</string>
+  <string name="mylevels_delete_message">Le niveau %1$d et ses records seront supprimés.</string>
+  <string name="mylevels_pack_menu">Pack</string>
+  <string name="mylevels_rename">Renommer</string>
+  <string name="mylevels_delete_pack">Supprimer le pack</string>
+  <string name="mylevels_delete_pack_message">« %1$s », tous ses niveaux et leurs records seront supprimés.</string>
+  <string name="mylevels_share_subject">Niveaux Frozen Bubble HD : %1$s</string>
+  <string name="mylevels_share_failed">Impossible de partager le pack.</string>
+  <string name="mylevels_imported_name">Pack importé</string>
+  <string name="mylevels_imported">Pack importé.</string>
+  <string name="mylevels_not_a_pack">Ce fichier n’est pas un pack de niveaux.</string>
+  <plurals name="editor_test_shots">
+    <item quantity="one">Réussi en %1$d tir</item>
+    <item quantity="other">Réussi en %1$d tirs</item>
+  </plurals>
+  <plurals name="editor_bubbles">
+    <item quantity="one">%1$d bulle</item>
+    <item quantity="other">%1$d bulles</item>
+  </plurals>
+  <plurals name="editor_colours">
+    <item quantity="one">%1$d couleur</item>
+    <item quantity="other">%1$d couleurs</item>
+  </plurals>
+  <plurals name="editor_floating">
+    <item quantity="one">%1$d bulle (entourée) ne touche pas celles du dessus : elle tomberait dès le début du niveau.</item>
+    <item quantity="other">%1$d bulles (entourées) ne touchent pas celles du dessus : elles tomberaient dès le début du niveau.</item>
+  </plurals>
+  <plurals name="mylevels_levels">
+    <item quantity="one">%1$d niveau</item>
+    <item quantity="other">%1$d niveaux</item>
+  </plurals>
 </resources>

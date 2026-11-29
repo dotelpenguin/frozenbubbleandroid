@@ -35,6 +35,36 @@ A `# level: par=N` line just before a level sets its **par**: the shots
 for 3 stars in Choose Level (par or better: 3 stars; up to par + 50%:
 2; more: 1).  A level with no par shows no stars.
 
+### Level rules (1.5)
+
+The same `# level:` line can also set a level's rules, and a line at the
+top of the file sets the pack's defaults (a level's own line overrides
+them).  Versions before 1.5 ignore them, so files stay compatible.
+
+    # name: My Pack
+    # drop: off
+    # shots: 30
+
+    # level: drop=on shots=20 par=12
+    -   -   3   3   ...
+
+- `drop=on|off`: whether the ceiling comes down every 8 bubbles
+  (default on).  Off makes a pure puzzle.
+- `shots=N`: the most shots; the level is lost when they run out with
+  bubbles left (swaps don't count).  "Shots left" shows on the board.
+- `par=N`: as above.
+
+`LevelManager` reads them (`LevelManager.Rules`); `FrozenGame` applies
+them.  `tools/levels/par.py` rewrites `# level:` lines with only `par=`,
+so add other rules after running it.
+
+## My Levels (1.5)
+
+Packs made in the game (Puzzle › My Levels) are files in this same
+format in the app's storage (`app_packs/my<N>.txt`, see
+`UserPacks.java`), listed after the built-in packs.  Share Pack sends
+the file; Import reads any pack file (or a plain `levels.txt`).
+
 ## Adding a pack
 
 1. Add `app/src/main/assets/packs/NN_id.txt`.  `NN` sets the order in

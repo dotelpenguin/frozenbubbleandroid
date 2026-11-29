@@ -112,6 +112,32 @@ public class HighscoreDB {
     db.delete(TABLE_NAME, null, null);
   }
 
+  /**
+   * Move each level's scores to its new number after levels were
+   * edited, moved or deleted: <code>map[old]</code> is the new number,
+   * or -1 to delete that level's scores.  Levels past the map keep theirs.
+   */
+  public void remapLevels(int[] map) {
+    db.beginTransaction();
+    try {
+      final int away = 1000000;
+      for (int old = 0; old < map.length; old++) {
+        if (map[old] < 0) {
+          db.delete(TABLE_NAME, "level=" + old, null);
+        }
+        else if (map[old] != old) {
+          db.execSQL("UPDATE " + TABLE_NAME + " SET level=" + (map[old] + away) +
+                     " WHERE level=" + old);
+        }
+      }
+      db.execSQL("UPDATE " + TABLE_NAME + " SET level=level-" + away +
+                 " WHERE level>=" + away);
+      db.setTransactionSuccessful();
+    } finally {
+      db.endTransaction();
+    }
+  }
+
   public void deleteById(int id) {
     db.delete(TABLE_NAME, "id=" + id, null);
   }

@@ -94,6 +94,66 @@ public class LevelManager {
   private int  currentLevel;
   private int  rowOffset;
   private Vector<byte[][]> levelList;
+  private Vector<Rules>    rulesList = new Vector<Rules>();
+
+  /**
+   * A Puzzle level's rules, from "#" lines in the level text (which
+   * older versions skip, so files stay compatible).  At the top of a
+   * pack, "# drop: off" / "# shots: 20" set its defaults; just before a
+   * level, "# level: drop=off shots=20 par=12" sets that level's.
+   */
+  public static final class Rules {
+    /** The ceiling comes down every 8 bubbles (as always). */
+    public boolean drop  = true;
+    /** Fail the level after this many shots (0: no limit). */
+    public int     shots = 0;
+    /** Shots for 3 stars (0: none). */
+    public int     par   = 0;
+
+    public Rules copy() {
+      Rules r = new Rules();
+      r.drop  = drop;
+      r.shots = shots;
+      r.par   = par;
+      return r;
+    }
+
+    /** Read "drop=off shots=20 par=12" (or "drop: off") into these. */
+    public void read(String text) {
+      java.util.regex.Matcher m = java.util.regex.Pattern.compile(
+          "(drop|shots|par)\\s*[=:]\\s*([A-Za-z0-9]+)").matcher(text);
+      while (m.find()) {
+        String v = m.group(2).toLowerCase(java.util.Locale.ROOT);
+        try {
+          switch (m.group(1)) {
+            case "drop":
+              drop = !(v.equals("off") || v.equals("no") || v.equals("0"));
+              break;
+            case "shots":
+              shots = Math.max(0, Math.min(999, Integer.parseInt(v)));
+              break;
+            case "par":
+              par = Math.max(0, Math.min(999, Integer.parseInt(v)));
+              break;
+          }
+        } catch (NumberFormatException e) {
+          // Ignore a bad value.
+        }
+      }
+    }
+
+    /** The "# level:" line for these rules ("" if all are defaults). */
+    public String toLine() {
+      StringBuilder s = new StringBuilder();
+      if (!drop)      s.append(" drop=off");
+      if (shots > 0)  s.append(" shots=").append(shots);
+      if (par > 0)    s.append(" par=").append(par);
+      return (s.length() == 0) ? "" : "# level:" + s;
+    }
+  }
+
+  /** The rules of a level that sets none (do not change). */
+  public static final Rules DEFAULTS = new Rules();
 
   public void saveState(Bundle map) {
     map.putInt("LevelManager-currentLevel", currentLevel);
@@ -140,30 +200,41 @@ public class LevelManager {
   public LevelManager(byte[] levels, int startingLevel) {
     randomMode = false;
     randomSeed = 0;
-    String allLevels = new String(levels);
     currentLevel = startingLevel;
     rowOffset = 0;
     levelList = new Vector<byte[][]>();
-    int nextLevel = allLevels.indexOf("\n\n");
-
-    if (nextLevel == -1 && allLevels.trim().length() != 0) {
-      nextLevel = allLevels.length();
-    }
-
-    while (nextLevel != -1) {
-      String currentLevel = allLevels.substring(0, nextLevel).trim();
-      levelList.addElement(getLevel(currentLevel));
-      allLevels = allLevels.substring(nextLevel).trim();
-
-      if (allLevels.length() == 0) {
-        nextLevel = -1;
+    /*
+     * Levels are separated by blank lines.  "#" lines are comments,
+     * holding the pack's and each level's rules (see Rules).
+     */
+    Rules         defaults = new Rules();
+    Rules         pending  = null;
+    StringBuilder block    = new StringBuilder();
+    for (String line : (new String(levels).replace("\r", "") + "\n\n")
+                           .split("\n", -1)) {
+      String s = line.trim();
+      if (s.startsWith("#")) {
+        String c = s.substring(1).trim();
+        if (c.startsWith("level:")) {
+          if (pending == null) {
+            pending = defaults.copy();
+          }
+          pending.read(c.substring(6));
+        }
+        else if (c.startsWith("drop:") || c.startsWith("shots:")) {
+          defaults.read(c);
+        }
+      }
+      else if (s.isEmpty()) {
+        if (block.length() > 0) {
+          levelList.addElement(getLevel(block.toString()));
+          rulesList.addElement((pending != null) ? pending : defaults.copy());
+          pending = null;
+          block.setLength(0);
+        }
       }
       else {
-        nextLevel = allLevels.indexOf("\n\n");
-
-        if (nextLevel == -1) {
-          nextLevel = allLevels.length();
-        }
+        block.append(s).append('\n');
       }
     }
 
@@ -330,5 +401,17 @@ public class LevelManager {
 
   public int getLevelIndex() {
     return currentLevel;
+  }
+
+  /** The rules of a level (defaults for Arcade and 2 Player). */
+  public Rules getRulesAt(int index) {
+    if (!randomMode && (index >= 0) && (index < rulesList.size())) {
+      return rulesList.elementAt(index);
+    }
+    return DEFAULTS;
+  }
+
+  public Rules getCurrentRules() {
+    return getRulesAt(randomMode ? -1 : currentLevel);
   }
 }

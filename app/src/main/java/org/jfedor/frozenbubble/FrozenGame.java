@@ -421,6 +421,14 @@ public class FrozenGame extends GameScreen {
         }
       }
 
+      // Out of shots (a level's "shots" rule) with bubbles still left.
+      int maxShots = rules().shots;
+      if ((maxShots > 0) && (nbBubbles >= maxShots) &&
+          (movingBubble != null) && movingBubble.fixed() &&
+          (bubbleManager.countBubbles() > 0)) {
+        lost = true;
+      }
+
       int steps = compressor.getSteps();
 
       for (int i = 0; i < LevelManager.NUM_COLS; i++) {
@@ -449,6 +457,20 @@ public class FrozenGame extends GameScreen {
     }
 
     return playResult == gameEnum.LOST;
+  }
+
+  /** This Puzzle level's rules (defaults in Arcade and 2 Player). */
+  public LevelManager.Rules rules() {
+    if (isArcade || (malusBar != null) || (levelManager == null)) {
+      return LevelManager.DEFAULTS;
+    }
+    return levelManager.getCurrentRules();
+  }
+
+  /** Shots left under the level's limit (-1: no limit). */
+  public int shotsLeft() {
+    int max = rules().shots;
+    return (max > 0) ? Math.max(0, max - nbBubbles) : -1;
   }
 
   public void clampLaunchPosition() {
@@ -873,7 +895,8 @@ public class FrozenGame extends GameScreen {
             endOfGame = true;
             soundManager.playSound("applause", R.raw.applause);
           }
-          else if ((malusBar == null) || FrozenBubble.getCompressor()) {
+          else if (((malusBar == null) || FrozenBubble.getCompressor()) &&
+                   rules().drop) {
             fixedBubbles++;
             blinkDelay = 0;
 
@@ -1167,7 +1190,8 @@ public class FrozenGame extends GameScreen {
       }
     }
 
-    if (!isArcade && ((malusBar == null) || FrozenBubble.getCompressor())) {
+    if (!isArcade && ((malusBar == null) || FrozenBubble.getCompressor()) &&
+        rules().drop) {
       if (fixedBubbles == 6) {
         if (blinkDelay < 15) {
           blinkLine(blinkDelay);

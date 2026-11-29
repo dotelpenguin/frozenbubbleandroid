@@ -269,4 +269,92 @@
   <plurals name="daily_streak_days">
     <item quantity="other">连续 %d 天</item>
   </plurals>
+  <!-- 1.5: My Levels and the level editor. -->
+  <string name="shots_left">剩余发射：%1$d</string>
+  <string name="level_cleared">关卡完成！</string>
+  <string name="editor_test_best">最佳测试：%1$d</string>
+  <string name="editor_back_to_editor">返回编辑器</string>
+  <string name="editor_rules">规则</string>
+  <string name="editor_grid_desc">关卡网格：点按或拖动来放置泡泡</string>
+  <string name="editor_colour">颜色 %1$d</string>
+  <string name="editor_eraser">橡皮擦</string>
+  <string name="editor_undo">撤销</string>
+  <string name="editor_mirror">镜像</string>
+  <string name="editor_fill">填充</string>
+  <string name="editor_test">测试</string>
+  <string name="editor_save">保存</string>
+  <string name="editor_hint">点按或拖动来绘制 · 镜像会复制到另一侧 · 填充会给整块区域上色</string>
+  <string name="editor_title">%1$s · 第 %2$d 关</string>
+  <string name="editor_no_drop_short">天花板不下降</string>
+  <string name="editor_shots_short">最多 %1$d 发</string>
+  <string name="editor_par_short">标准 %1$d</string>
+  <string name="editor_drop">天花板下降</string>
+  <string name="editor_drop_note">游戏中天花板会逐渐下降</string>
+  <string name="editor_max_shots">最多发射</string>
+  <string name="editor_max_shots_note">超过这个次数即失败</string>
+  <string name="editor_off">关闭</string>
+  <string name="editor_par">标准杆</string>
+  <string name="editor_par_note">3 星所需发射数 · 自动：测试中你的最少次数</string>
+  <string name="editor_auto">自动</string>
+  <string name="editor_auto_value">自动 · %1$d</string>
+  <string name="editor_empty">请先放一些泡泡。</string>
+  <string name="editor_cant_save">暂时无法保存</string>
+  <string name="editor_remove_them">移除它们</string>
+  <string name="editor_saved">关卡已保存。</string>
+  <string name="editor_save_failed">无法保存。</string>
+  <string name="editor_leave_title">不保存就离开？</string>
+  <string name="editor_leave_message">对此关卡的修改将会丢失。</string>
+  <string name="editor_discard">放弃</string>
+  <string name="mylevels_title">我的关卡</string>
+  <string name="mylevels_default_name">我的关卡包</string>
+  <string name="mylevels_prev_pack">上一个关卡包</string>
+  <string name="mylevels_next_pack">下一个关卡包</string>
+  <string name="mylevels_hint">点按关卡进行编辑 · 长按可游玩、复制、移动或删除 · 点按关卡包名称可重命名</string>
+  <string name="mylevels_new_pack">新建关卡包</string>
+  <string name="mylevels_share">分享关卡包</string>
+  <string name="mylevels_import">导入</string>
+  <string name="mylevels_play_pack">游玩关卡包</string>
+  <string name="mylevels_level_desc">第 %1$d 关</string>
+  <string name="mylevels_new_level">新关卡</string>
+  <string name="mylevels_no_levels">这个关卡包还没有关卡。</string>
+  <string name="mylevels_full">这个关卡包已满。</string>
+  <string name="mylevels_cant_read">无法读取关卡包。</string>
+  <string name="mylevels_level_menu">关卡</string>
+  <string name="mylevels_play">游玩</string>
+  <string name="mylevels_edit">编辑</string>
+  <string name="mylevels_copy">复制</string>
+  <string name="mylevels_move_earlier">前移</string>
+  <string name="mylevels_move_later">后移</string>
+  <string name="mylevels_delete">删除</string>
+  <string name="mylevels_delete_title">删除关卡？</string>
+  <string name="mylevels_delete_message">第 %1$d 关及其最佳成绩将被删除。</string>
+  <string name="mylevels_pack_menu">关卡包</string>
+  <string name="mylevels_rename">重命名</string>
+  <string name="mylevels_delete_pack">删除关卡包</string>
+  <string name="mylevels_delete_pack_message">“%1$s”及其所有关卡和最佳成绩都将被删除。</string>
+  <string name="mylevels_share_subject">Frozen Bubble HD 关卡：%1$s</string>
+  <string name="mylevels_share_failed">无法分享关卡包。</string>
+  <string name="mylevels_imported_name">导入的关卡包</string>
+  <string name="mylevels_imported">关卡包已导入。</string>
+  <string name="mylevels_not_a_pack">此文件不是关卡包。</string>
+  <plurals name="editor_test_shots">
+    <item quantity="one">用 %1$d 发完成</item>
+    <item quantity="other">用 %1$d 发完成</item>
+  </plurals>
+  <plurals name="editor_bubbles">
+    <item quantity="one">%1$d 个泡泡</item>
+    <item quantity="other">%1$d 个泡泡</item>
+  </plurals>
+  <plurals name="editor_colours">
+    <item quantity="one">%1$d 种颜色</item>
+    <item quantity="other">%1$d 种颜色</item>
+  </plurals>
+  <plurals name="editor_floating">
+    <item quantity="one">%1$d 个泡泡（已圈出）没有连到上方，关卡一开始就会掉落。</item>
+    <item quantity="other">%1$d 个泡泡（已圈出）没有连到上方，关卡一开始就会掉落。</item>
+  </plurals>
+  <plurals name="mylevels_levels">
+    <item quantity="one">%1$d 关</item>
+    <item quantity="other">%1$d 关</item>
+  </plurals>
 </resources>

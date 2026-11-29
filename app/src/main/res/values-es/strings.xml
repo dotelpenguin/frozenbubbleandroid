@@ -278,4 +278,92 @@
     <item quantity="many">%d días seguidos</item>
     <item quantity="other">%d días seguidos</item>
   </plurals>
+  <!-- 1.5: My Levels and the level editor. -->
+  <string name="shots_left">Disparos restantes: %1$d</string>
+  <string name="level_cleared">¡Nivel superado!</string>
+  <string name="editor_test_best">Mejor prueba: %1$d</string>
+  <string name="editor_back_to_editor">Volver al editor</string>
+  <string name="editor_rules">Reglas</string>
+  <string name="editor_grid_desc">Cuadrícula del nivel: toca o arrastra para pintar burbujas</string>
+  <string name="editor_colour">Color %1$d</string>
+  <string name="editor_eraser">Borrador</string>
+  <string name="editor_undo">Deshacer</string>
+  <string name="editor_mirror">Espejo</string>
+  <string name="editor_fill">Rellenar</string>
+  <string name="editor_test">Probar</string>
+  <string name="editor_save">Guardar</string>
+  <string name="editor_hint">Toca o arrastra para pintar · Espejo copia al otro lado · Rellenar colorea toda una zona</string>
+  <string name="editor_title">%1$s · Nivel %2$d</string>
+  <string name="editor_no_drop_short">sin descenso</string>
+  <string name="editor_shots_short">máx. %1$d disparos</string>
+  <string name="editor_par_short">par %1$d</string>
+  <string name="editor_drop">Descenso del techo</string>
+  <string name="editor_drop_note">El techo baja mientras juegas</string>
+  <string name="editor_max_shots">Disparos máx.</string>
+  <string name="editor_max_shots_note">Pierdes el nivel tras esta cantidad</string>
+  <string name="editor_off">No</string>
+  <string name="editor_par">Par</string>
+  <string name="editor_par_note">Disparos para 3 estrellas · Auto: tus menos en una prueba</string>
+  <string name="editor_auto">Auto</string>
+  <string name="editor_auto_value">Auto · %1$d</string>
+  <string name="editor_empty">Añade primero algunas burbujas.</string>
+  <string name="editor_cant_save">Aún no se puede guardar</string>
+  <string name="editor_remove_them">Quitarlas</string>
+  <string name="editor_saved">Nivel guardado.</string>
+  <string name="editor_save_failed">No se pudo guardar.</string>
+  <string name="editor_leave_title">¿Salir sin guardar?</string>
+  <string name="editor_leave_message">Se perderán los cambios en este nivel.</string>
+  <string name="editor_discard">Descartar</string>
+  <string name="mylevels_title">Mis niveles</string>
+  <string name="mylevels_default_name">Mi paquete</string>
+  <string name="mylevels_prev_pack">Paquete anterior</string>
+  <string name="mylevels_next_pack">Paquete siguiente</string>
+  <string name="mylevels_hint">Toca un nivel para editarlo · mantenlo pulsado para jugar, copiar, mover o borrar · toca el nombre del paquete para cambiarlo</string>
+  <string name="mylevels_new_pack">Paquete nuevo</string>
+  <string name="mylevels_share">Compartir paquete</string>
+  <string name="mylevels_import">Importar</string>
+  <string name="mylevels_play_pack">Jugar paquete</string>
+  <string name="mylevels_level_desc">Nivel %1$d</string>
+  <string name="mylevels_new_level">Nivel nuevo</string>
+  <string name="mylevels_no_levels">Este paquete aún no tiene niveles.</string>
+  <string name="mylevels_full">Este paquete está lleno.</string>
+  <string name="mylevels_cant_read">No se pudo leer el paquete.</string>
+  <string name="mylevels_level_menu">Nivel</string>
+  <string name="mylevels_play">Jugar</string>
+  <string name="mylevels_edit">Editar</string>
+  <string name="mylevels_copy">Copiar</string>
+  <string name="mylevels_move_earlier">Mover antes</string>
+  <string name="mylevels_move_later">Mover después</string>
+  <string name="mylevels_delete">Borrar</string>
+  <string name="mylevels_delete_title">¿Borrar el nivel?</string>
+  <string name="mylevels_delete_message">Se borrarán el nivel %1$d y sus récords.</string>
+  <string name="mylevels_pack_menu">Paquete</string>
+  <string name="mylevels_rename">Cambiar nombre</string>
+  <string name="mylevels_delete_pack">Borrar paquete</string>
+  <string name="mylevels_delete_pack_message">Se borrarán «%1$s», todos sus niveles y sus récords.</string>
+  <string name="mylevels_share_subject">Niveles de Frozen Bubble HD: %1$s</string>
+  <string name="mylevels_share_failed">No se pudo compartir el paquete.</string>
+  <string name="mylevels_imported_name">Paquete importado</string>
+  <string name="mylevels_imported">Paquete importado.</string>
+  <string name="mylevels_not_a_pack">Este archivo no es un paquete de niveles.</string>
+  <plurals name="editor_test_shots">
+    <item quantity="one">Superado en %1$d disparo</item>
+    <item quantity="other">Superado en %1$d disparos</item>
+  </plurals>
+  <plurals name="editor_bubbles">
+    <item quantity="one">%1$d burbuja</item>
+    <item quantity="other">%1$d burbujas</item>
+  </plurals>
+  <plurals name="editor_colours">
+    <item quantity="one">%1$d color</item>
+    <item quantity="other">%1$d colores</item>
+  </plurals>
+  <plurals name="editor_floating">
+    <item quantity="one">%1$d burbuja (marcada) no toca las de arriba, así que caería en cuanto empiece el nivel.</item>
+    <item quantity="other">%1$d burbujas (marcadas) no tocan las de arriba, así que caerían en cuanto empiece el nivel.</item>
+  </plurals>
+  <plurals name="mylevels_levels">
+    <item quantity="one">%1$d nivel</item>
+    <item quantity="other">%1$d niveles</item>
+  </plurals>
 </resources>

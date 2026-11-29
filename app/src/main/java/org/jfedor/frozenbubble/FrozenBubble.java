@@ -348,6 +348,16 @@ public class FrozenBubble extends Activity
    * this isn't the Daily Puzzle (see DailyPuzzle).
    */
   public static volatile String dailyDate = null;
+  /**
+   * Testing a level from the level editor (My Levels): one level, no
+   * scores; winning shows the shots and returns to the editor.
+   */
+  public static volatile boolean editorTest = false;
+  public static final String EXTRA_EDITOR_TEST = "editorTest";
+  /** Shots of the last win in an editor test (0: none yet). */
+  public static volatile int editorTestShots = 0;
+  /** Fewest shots in this editor session's tests (0: none). */
+  public static volatile int editorTestBest = 0;
   private volatile boolean allowUnpause    = true;
   private int        currentOrientation;
   private volatile GameThread mGameThread  = null;
@@ -760,7 +770,8 @@ public class FrozenBubble extends Activity
     /*
      * Create an intent to launch the home screen.
      */
-    if (goToHomeScreen) {
+    if (goToHomeScreen && !editorTest) {
+      // (An editor test goes back to the editor, under this screen.)
       Intent intent = new Intent(this, HomeScreen.class);
       intent.putExtra("startHomeScreen", true);
       startActivity(intent);
@@ -1059,6 +1070,10 @@ public class FrozenBubble extends Activity
       showDailyComplete();   // the Daily Puzzle's one level is solved
       return;
     }
+    if (editorTest) {
+      showEditorTestDone();
+      return;
+    }
     final String pack = com.efortin.frozenbubble.LevelPacks.current(this);
     java.util.List<String> ids = com.efortin.frozenbubble.LevelPacks.ids(this);
     int at = ids.indexOf(pack);
@@ -1219,6 +1234,56 @@ public class FrozenBubble extends Activity
    * The Daily Puzzle is solved: the shots, the day's best and the
    * streak, with Play Again and Quit.
    */
+  /** An editor test was won: the shots, then Play Again or Back to Editor. */
+  private void showEditorTestDone() {
+    int shots = editorTestShots;
+    if ((shots > 0) && ((editorTestBest == 0) || (shots < editorTestBest))) {
+      editorTestBest = shots;
+    }
+    setMenuDim(true);
+    final AlertDialog dialog = new AlertDialog.Builder(FrozenBubble.this).create();
+    android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+    box.setOrientation(android.widget.LinearLayout.VERTICAL);
+    box.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+    int pad = (int) (12 * getResources().getDisplayMetrics().density);
+    box.setPadding(pad, pad, pad, pad);
+    android.widget.TextView title = new android.widget.TextView(this);
+    com.efortin.frozenbubble.OptionsMenus.styleText(title, 24);
+    title.setText(R.string.level_cleared);
+    box.addView(title);
+    android.widget.TextView info = new android.widget.TextView(this);
+    com.efortin.frozenbubble.OptionsMenus.styleText(info, 17);
+    info.setText(getResources().getQuantityString(
+        R.plurals.editor_test_shots, shots, shots) + "\n" +
+        getString(R.string.editor_test_best, editorTestBest));
+    info.setGravity(android.view.Gravity.CENTER);
+    box.addView(info);
+    android.widget.Button again = com.efortin.frozenbubble.MenuButtons.create(
+        this, R.string.play_again, v -> {
+          dialog.dismiss();
+          setMenuDim(false);
+          if (mGameThread != null) {
+            mGameThread.playPackAgain();
+          }
+        });
+    android.widget.Button back = com.efortin.frozenbubble.MenuButtons.create(
+        this, R.string.editor_back_to_editor, v -> {
+          dialog.dismiss();
+          exit(false);
+        });
+    box.addView(com.efortin.frozenbubble.MenuButtons.column(this, again, back));
+    dialog.setView(box);
+    dialog.setOnCancelListener(d -> exit(false));   // Back
+    dialog.setCanceledOnTouchOutside(false);
+    if (dialog.getWindow() != null) {
+      dialog.getWindow().setBackgroundDrawable(
+          new android.graphics.drawable.ColorDrawable(
+              android.graphics.Color.TRANSPARENT));
+      centerOverDimmedGame(dialog.getWindow());
+    }
+    dialog.show();
+  }
+
   private void showDailyComplete() {
     com.efortin.frozenbubble.DailyPuzzle.Result result =
         com.efortin.frozenbubble.DailyPuzzle.lastResult;
@@ -2037,6 +2102,7 @@ public class FrozenBubble extends Activity
     arcadeGame = false;
     dailyDate  = intent.getStringExtra(
         com.efortin.frozenbubble.DailyPuzzle.EXTRA_DATE);
+    editorTest = intent.getBooleanExtra(EXTRA_EDITOR_TEST, false);
     initGameOptions();
     /*
      * Get custom level last played.
@@ -2047,8 +2113,8 @@ public class FrozenBubble extends Activity
     int startingLevelIntent = intent.getIntExtra("startingLevel", -2);
     startingLevel =
       (startingLevelIntent == -2) ? startingLevel : startingLevelIntent;
-    if (dailyDate != null) {
-      startingLevel = 0;   // the Daily Puzzle is one level
+    if ((dailyDate != null) || editorTest) {
+      startingLevel = 0;   // the Daily Puzzle and a test are one level
     }
     // An out-of-range level starts at the first one (LevelManager).
     mGameView = new GameView(this, levels, startingLevel);
@@ -2073,6 +2139,7 @@ public class FrozenBubble extends Activity
      */
     activityCustomStarted = false;
     dailyDate             = null;
+    editorTest            = false;
 
     /*
      * Initialize the game state variables to safe defaults.

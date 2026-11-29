@@ -60,7 +60,8 @@ public final class BackupRestore {
   public static final String MIME      = "application/octet-stream";
   public static final String EXTENSION = ".fbhd";
   /** The backup format this version writes (and the newest it reads). */
-  private static final int FORMAT = 1;
+  /** 1: 1.4; 2: 1.5 adds packs/ (My Levels).  Reads 1 and 2. */
+  private static final int FORMAT = 2;
   /** A backup is small (a few hundred KB); refuse anything huge. */
   private static final long MAX_BYTES = 32L * 1024 * 1024;
 
@@ -118,6 +119,9 @@ public final class BackupRestore {
         }
         checkpoint(context, db);
         put(zip, "databases/" + db, readFile(context.getDatabasePath(db)));
+      }
+      for (String id : UserPacks.ids(context)) {
+        put(zip, "packs/" + id + ".txt", readFile(UserPacks.file(context, id)));
       }
     }
   }
@@ -243,6 +247,9 @@ public final class BackupRestore {
     public final String versionName;
     final Map<String, JSONObject> prefs = new HashMap<String, JSONObject>();
     final Map<String, byte[]> databases = new HashMap<String, byte[]>();
+    /** My Levels packs; only restored from format 2 (1.5) backups. */
+    final Map<String, byte[]> packs = new HashMap<String, byte[]>();
+    boolean hasPacks = false;
 
     Backup(long created, String versionName) {
       this.created     = created;
@@ -292,6 +299,7 @@ public final class BackupRestore {
       }
       backup = new Backup(info.optLong("created", 0),
                           info.optString("versionName", ""));
+      backup.hasPacks = info.optInt("format") >= 2;
       Set<String> allowed = new HashSet<String>();
       for (String f : prefFiles(context)) {
         allowed.add(f);
@@ -304,6 +312,10 @@ public final class BackupRestore {
             backup.prefs.put(file, new JSONObject(
                 new String(entry.getValue(), StandardCharsets.UTF_8)));
           }
+        }
+        else if (name.startsWith("packs/") && name.endsWith(".txt") &&
+                 UserPacks.isUser(name.substring(6, name.length() - 4))) {
+          backup.packs.put(name.substring(6), entry.getValue());
         }
         else if (name.startsWith("databases/")) {
           String db = name.substring(10);
@@ -388,6 +400,18 @@ public final class BackupRestore {
       }
       try (OutputStream out = new FileOutputStream(f)) {
         out.write(entry.getValue());
+      }
+    }
+    // My Levels: the backup's packs (a 1.4 backup has none: keep ours).
+    if (backup.hasPacks) {
+      for (String id : UserPacks.ids(context)) {
+        UserPacks.file(context, id).delete();
+      }
+      File dir = UserPacks.folder(context);
+      for (Map.Entry<String, byte[]> entry : backup.packs.entrySet()) {
+        try (OutputStream out = new FileOutputStream(new File(dir, entry.getKey()))) {
+          out.write(entry.getValue());
+        }
       }
     }
     // Counters held in memory start again from the restored file.

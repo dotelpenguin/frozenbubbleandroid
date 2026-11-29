@@ -276,4 +276,92 @@
     <item quantity="one">%d day in a row</item>
     <item quantity="other">%d days in a row</item>
   </plurals>
+  <!-- 1.5: My Levels and the level editor. -->
+  <string name="shots_left">Shots left: %1$d</string>
+  <string name="level_cleared">Level cleared!</string>
+  <string name="editor_test_best">Best test: %1$d</string>
+  <string name="editor_back_to_editor">Back to Editor</string>
+  <string name="editor_rules">Rules</string>
+  <string name="editor_grid_desc">Level grid: tap or drag to paint bubbles</string>
+  <string name="editor_colour">Colour %1$d</string>
+  <string name="editor_eraser">Eraser</string>
+  <string name="editor_undo">Undo</string>
+  <string name="editor_mirror">Mirror</string>
+  <string name="editor_fill">Fill</string>
+  <string name="editor_test">Test</string>
+  <string name="editor_save">Save</string>
+  <string name="editor_hint">Tap or drag to paint · Mirror copies to the other side · Fill colours a whole patch</string>
+  <string name="editor_title">%1$s · Level %2$d</string>
+  <string name="editor_no_drop_short">no drop</string>
+  <string name="editor_shots_short">max %1$d shots</string>
+  <string name="editor_par_short">par %1$d</string>
+  <string name="editor_drop">Ceiling Drop</string>
+  <string name="editor_drop_note">The ceiling comes down as you play</string>
+  <string name="editor_max_shots">Max Shots</string>
+  <string name="editor_max_shots_note">Fail the level after this many</string>
+  <string name="editor_off">Off</string>
+  <string name="editor_par">Par</string>
+  <string name="editor_par_note">Shots for 3 stars · Auto: your fewest in a test</string>
+  <string name="editor_auto">Auto</string>
+  <string name="editor_auto_value">Auto · %1$d</string>
+  <string name="editor_empty">Add some bubbles first.</string>
+  <string name="editor_cant_save">Can’t save yet</string>
+  <string name="editor_remove_them">Remove Them</string>
+  <string name="editor_saved">Level saved.</string>
+  <string name="editor_save_failed">Couldn’t save.</string>
+  <string name="editor_leave_title">Leave without saving?</string>
+  <string name="editor_leave_message">Your changes to this level will be lost.</string>
+  <string name="editor_discard">Discard</string>
+  <string name="mylevels_title">My Levels</string>
+  <string name="mylevels_default_name">My Pack</string>
+  <string name="mylevels_prev_pack">Previous pack</string>
+  <string name="mylevels_next_pack">Next pack</string>
+  <string name="mylevels_hint">Tap a level to edit it · hold it to play, copy, move or delete · tap the pack’s name to rename it</string>
+  <string name="mylevels_new_pack">New Pack</string>
+  <string name="mylevels_share">Share Pack</string>
+  <string name="mylevels_import">Import</string>
+  <string name="mylevels_play_pack">Play Pack</string>
+  <string name="mylevels_level_desc">Level %1$d</string>
+  <string name="mylevels_new_level">New level</string>
+  <string name="mylevels_no_levels">This pack has no levels yet.</string>
+  <string name="mylevels_full">This pack is full.</string>
+  <string name="mylevels_cant_read">Couldn’t read the pack.</string>
+  <string name="mylevels_level_menu">Level</string>
+  <string name="mylevels_play">Play</string>
+  <string name="mylevels_edit">Edit</string>
+  <string name="mylevels_copy">Copy</string>
+  <string name="mylevels_move_earlier">Move Earlier</string>
+  <string name="mylevels_move_later">Move Later</string>
+  <string name="mylevels_delete">Delete</string>
+  <string name="mylevels_delete_title">Delete level?</string>
+  <string name="mylevels_delete_message">Level %1$d and its best scores will be deleted.</string>
+  <string name="mylevels_pack_menu">Pack</string>
+  <string name="mylevels_rename">Rename</string>
+  <string name="mylevels_delete_pack">Delete Pack</string>
+  <string name="mylevels_delete_pack_message">“%1$s”, all its levels and their best scores will be deleted.</string>
+  <string name="mylevels_share_subject">Frozen Bubble HD levels: %1$s</string>
+  <string name="mylevels_share_failed">Couldn’t share the pack.</string>
+  <string name="mylevels_imported_name">Imported Pack</string>
+  <string name="mylevels_imported">Pack imported.</string>
+  <string name="mylevels_not_a_pack">This file isn’t a level pack.</string>
+  <plurals name="editor_test_shots">
+    <item quantity="one">Cleared in %1$d shot</item>
+    <item quantity="other">Cleared in %1$d shots</item>
+  </plurals>
+  <plurals name="editor_bubbles">
+    <item quantity="one">%1$d bubble</item>
+    <item quantity="other">%1$d bubbles</item>
+  </plurals>
+  <plurals name="editor_colours">
+    <item quantity="one">%1$d colour</item>
+    <item quantity="other">%1$d colours</item>
+  </plurals>
+  <plurals name="editor_floating">
+    <item quantity="one">%1$d bubble (ringed) doesn’t touch the bubbles above, so it would fall the moment the level starts.</item>
+    <item quantity="other">%1$d bubbles (ringed) don’t touch the bubbles above, so they would fall the moment the level starts.</item>
+  </plurals>
+  <plurals name="mylevels_levels">
+    <item quantity="one">%1$d level</item>
+    <item quantity="other">%1$d levels</item>
+  </plurals>
 </resources>

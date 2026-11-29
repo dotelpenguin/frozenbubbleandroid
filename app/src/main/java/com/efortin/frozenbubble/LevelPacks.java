@@ -57,7 +57,25 @@ public final class LevelPacks {
     } catch (IOException e) {
       // Only the Original pack.
     }
+    // Then the player's own packs (My Levels) that have levels.
+    for (String id : UserPacks.ids(context)) {
+      try {
+        if (!UserPacks.load(context, id).levels.isEmpty()) {
+          ids.add(id);
+        }
+      } catch (IOException | RuntimeException e) {
+        // Unreadable: leave it out.
+      }
+    }
     return ids;
+  }
+
+  /** A pack's file, from the app (built-in) or storage (My Levels). */
+  private static byte[] readPack(Context context, String id) throws IOException {
+    if (UserPacks.isUser(id)) {
+      return UserPacks.readFile(UserPacks.file(context, id));
+    }
+    return read(context, fileOf(context, id));
   }
 
   /** "02_pictures.txt" -> "pictures" */
@@ -107,7 +125,7 @@ public final class LevelPacks {
       return context.getString(res);
     }
     try {
-      for (String line : new String(read(context, fileOf(context, id)))
+      for (String line : new String(readPack(context, id))
                              .split("\n")) {
         line = line.trim();
         if (line.startsWith("#") && line.substring(1).trim().startsWith("name:")) {
@@ -120,16 +138,12 @@ public final class LevelPacks {
     return id;
   }
 
-  /** The pack's levels, without its comment lines, for LevelManager. */
+  /**
+   * The pack's text for LevelManager, with its "#" lines: they hold the
+   * pack's and each level's rules (LevelManager.Rules).
+   */
   public static byte[] load(Context context, String id) throws IOException {
-    StringBuilder out = new StringBuilder();
-    for (String line : new String(read(context, fileOf(context, id)))
-                           .replace("\r", "").split("\n", -1)) {
-      if (!line.trim().startsWith("#")) {
-        out.append(line).append('\n');
-      }
-    }
-    return out.toString().trim().concat("\n").getBytes();
+    return readPack(context, id);
   }
 
   /**
@@ -143,7 +157,7 @@ public final class LevelPacks {
     try {
       int     pending = 0;
       boolean inLevel = false;
-      for (String line : new String(read(context, fileOf(context, id)))
+      for (String line : new String(readPack(context, id))
                              .replace("\r", "").split("\n", -1)) {
         String s = line.trim();
         if (s.startsWith("#")) {

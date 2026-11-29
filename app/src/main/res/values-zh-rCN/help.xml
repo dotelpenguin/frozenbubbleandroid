@@ -29,4 +29,5 @@
   <string name="help_save">离开游戏时总会自动存档。再次选择同一模式即可继续或开始新游戏。解谜、街机和双人游戏各自保存一个存档。</string>
   <string name="help_about_t">关于</string>
   <string name="help_about">Frozen Bubble 由 Guillaume Cottenceau、Alexis Younes、Amaury Amblard-Ladurantie 和 Matthias Le Bidan 创作。Java 版本：Glenn Sanson。Android 移植：Pawel Aleksander Fedorynski 和 Eric Fortin。Frozen Bubble HD：Drew Baker。\n\n自由软件，以 GNU 通用公共许可证第 2 或第 3 版发布。\n\n源代码：https://github.com/dotelpenguin/frozenbubbleandroid</string>
+  <string name="help_mylevels">我的关卡（解谜 › 我的关卡）：制作你自己的关卡包。点按 + 新建关卡，或点按某个关卡进行编辑。用底部的颜色放置泡泡；镜像会复制到另一侧，填充会给整块区域上色。在“规则”中设置天花板是否下降、发射次数上限，以及 3 星的标准杆（自动＝测试中你的最少次数）。“测试”会在真实棋盘上游玩；“保存”会检查没有泡泡一开始就掉落。“游玩关卡包”像其他关卡包一样游玩，有自己的星星和最佳成绩。“分享关卡包”以文件发送；“导入”可添加关卡包。</string>
 </resources>

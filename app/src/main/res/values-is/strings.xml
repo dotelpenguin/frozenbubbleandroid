@@ -275,4 +275,92 @@
     <item quantity="one">%d dagur í röð</item>
     <item quantity="other">%d dagar í röð</item>
   </plurals>
+  <!-- 1.5: My Levels and the level editor. -->
+  <string name="shots_left">Skot eftir: %1$d</string>
+  <string name="level_cleared">Borð klárað!</string>
+  <string name="editor_test_best">Besta prófun: %1$d</string>
+  <string name="editor_back_to_editor">Aftur í ritil</string>
+  <string name="editor_rules">Reglur</string>
+  <string name="editor_grid_desc">Borðnet: ýttu eða dragðu til að mála kúlur</string>
+  <string name="editor_colour">Litur %1$d</string>
+  <string name="editor_eraser">Strokleður</string>
+  <string name="editor_undo">Afturkalla</string>
+  <string name="editor_mirror">Spegla</string>
+  <string name="editor_fill">Fylla</string>
+  <string name="editor_test">Prófa</string>
+  <string name="editor_save">Vista</string>
+  <string name="editor_hint">Ýttu eða dragðu til að mála · Spegla afritar yfir á hina hliðina · Fylla litar heilt svæði</string>
+  <string name="editor_title">%1$s · Borð %2$d</string>
+  <string name="editor_no_drop_short">engin lækkun</string>
+  <string name="editor_shots_short">mest %1$d skot</string>
+  <string name="editor_par_short">par %1$d</string>
+  <string name="editor_drop">Loftið lækkar</string>
+  <string name="editor_drop_note">Loftið lækkar á meðan þú spilar</string>
+  <string name="editor_max_shots">Hámark skota</string>
+  <string name="editor_max_shots_note">Borðið tapast eftir svona mörg</string>
+  <string name="editor_off">Af</string>
+  <string name="editor_par">Par</string>
+  <string name="editor_par_note">Skot fyrir 3 stjörnur · Sjálfv.: fæst hjá þér í prófun</string>
+  <string name="editor_auto">Sjálfv.</string>
+  <string name="editor_auto_value">Sjálfv. · %1$d</string>
+  <string name="editor_empty">Settu fyrst inn nokkrar kúlur.</string>
+  <string name="editor_cant_save">Ekki hægt að vista strax</string>
+  <string name="editor_remove_them">Fjarlægja</string>
+  <string name="editor_saved">Borð vistað.</string>
+  <string name="editor_save_failed">Ekki tókst að vista.</string>
+  <string name="editor_leave_title">Fara án þess að vista?</string>
+  <string name="editor_leave_message">Breytingar á þessu borði glatast.</string>
+  <string name="editor_discard">Henda</string>
+  <string name="mylevels_title">Mín borð</string>
+  <string name="mylevels_default_name">Pakkinn minn</string>
+  <string name="mylevels_prev_pack">Fyrri pakki</string>
+  <string name="mylevels_next_pack">Næsti pakki</string>
+  <string name="mylevels_hint">Ýttu á borð til að breyta því · haltu inni til að spila, afrita, færa eða eyða · ýttu á nafn pakkans til að endurnefna</string>
+  <string name="mylevels_new_pack">Nýr pakki</string>
+  <string name="mylevels_share">Deila pakka</string>
+  <string name="mylevels_import">Flytja inn</string>
+  <string name="mylevels_play_pack">Spila pakka</string>
+  <string name="mylevels_level_desc">Borð %1$d</string>
+  <string name="mylevels_new_level">Nýtt borð</string>
+  <string name="mylevels_no_levels">Þessi pakki er ekki með nein borð enn.</string>
+  <string name="mylevels_full">Þessi pakki er fullur.</string>
+  <string name="mylevels_cant_read">Ekki tókst að lesa pakkann.</string>
+  <string name="mylevels_level_menu">Borð</string>
+  <string name="mylevels_play">Spila</string>
+  <string name="mylevels_edit">Breyta</string>
+  <string name="mylevels_copy">Afrita</string>
+  <string name="mylevels_move_earlier">Færa framar</string>
+  <string name="mylevels_move_later">Færa aftar</string>
+  <string name="mylevels_delete">Eyða</string>
+  <string name="mylevels_delete_title">Eyða borði?</string>
+  <string name="mylevels_delete_message">Borði %1$d og metum þess verður eytt.</string>
+  <string name="mylevels_pack_menu">Pakki</string>
+  <string name="mylevels_rename">Endurnefna</string>
+  <string name="mylevels_delete_pack">Eyða pakka</string>
+  <string name="mylevels_delete_pack_message">„%1$s“, öllum borðum hans og metum verður eytt.</string>
+  <string name="mylevels_share_subject">Frozen Bubble HD borð: %1$s</string>
+  <string name="mylevels_share_failed">Ekki tókst að deila pakkanum.</string>
+  <string name="mylevels_imported_name">Innfluttur pakki</string>
+  <string name="mylevels_imported">Pakki fluttur inn.</string>
+  <string name="mylevels_not_a_pack">Þessi skrá er ekki borðapakki.</string>
+  <plurals name="editor_test_shots">
+    <item quantity="one">Klárað í %1$d skoti</item>
+    <item quantity="other">Klárað í %1$d skotum</item>
+  </plurals>
+  <plurals name="editor_bubbles">
+    <item quantity="one">%1$d kúla</item>
+    <item quantity="other">%1$d kúlur</item>
+  </plurals>
+  <plurals name="editor_colours">
+    <item quantity="one">%1$d litur</item>
+    <item quantity="other">%1$d litir</item>
+  </plurals>
+  <plurals name="editor_floating">
+    <item quantity="one">%1$d kúla (merkt) snertir ekki kúlurnar fyrir ofan og myndi detta um leið og borðið byrjar.</item>
+    <item quantity="other">%1$d kúlur (merktar) snerta ekki kúlurnar fyrir ofan og myndu detta um leið og borðið byrjar.</item>
+  </plurals>
+  <plurals name="mylevels_levels">
+    <item quantity="one">%1$d borð</item>
+    <item quantity="other">%1$d borð</item>
+  </plurals>
 </resources>

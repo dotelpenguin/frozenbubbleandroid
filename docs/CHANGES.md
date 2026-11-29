@@ -13,7 +13,8 @@ Version: the original was 4.4 (code 54); Frozen Bubble HD starts again at
 **1.0 (code 1)**, as a new app; 1.1 (code 2) adds AdLib (.rol) songs; 1.2 (code 3) adds the frozen
 Arcade row, Pack Complete, Help & About and Stats; 1.3 (code 4) adds
 the Daily Puzzle, stars, Level cleared!, Beat Pulse and the new menus; 1.4 (code 5)
-adds Demo mode and Back Up / Restore.  The app is now
+adds Demo mode and Back Up / Restore; 1.5 (code 6) adds My Levels (the level
+editor) and level rules.  The app is now
 **Frozen Bubble HD**, with its own application ID,
 `io.github.dotelpenguin.frozenbubblehd` (was `org.jfedor.frozenbubble`),
 so it installs beside the original rather than over it.  It starts with
@@ -183,6 +184,31 @@ Java packages keep their original names (the Gradle `namespace`).
   bubbles, like tapping the next bubble, for one-handed play.  Also
   Arcade's score sign, Vs CPU and Wi-Fi / Bluetooth games (your own
   sign); not in local 2 Player, where two people share the phone.
+
+## My Levels and the level editor (1.5)
+
+- **Puzzle › My Levels**: your own packs.  Switch with ◀ ▶; tap the
+  name to rename or delete the pack.  Levels show as thumbnails with
+  their stars; tap one to edit it, hold it to play, copy, move or
+  delete it; **+** makes a new one.  New Pack, Share Pack (the pack's
+  file to any app), Import (a pack file or any `levels.txt`) and Play
+  Pack.  Up to 200 levels a pack.
+- **Level editor**: the 10-row grid; the 8 colours and an eraser; tap or
+  drag to paint; **Undo**, **Mirror** (paints both sides) and **Fill**
+  (a whole patch).  **Rules**: Ceiling Drop, Max Shots, Par (Auto: your
+  fewest shots in a test).  **Test** plays it on the real board (no
+  scores) and comes back; **Save** won't save bubbles that would fall
+  at once (they're ringed, with Remove Them).  Leaving with changes
+  asks first.
+- Your packs play like any pack: Choose Level lists them after the
+  built-in ones, with their own progress, stars and best scores.
+  Editing, moving or deleting levels keeps each level's best scores
+  with it (an edited level's are cleared).
+- **Level rules** in the pack format (`# level: drop=off shots=20`,
+  see `docs/LEVEL_PACKS.md`): no ceiling drop, and a shot limit with
+  "Shots left" on the board.
+- Backups (format 2) include My Levels; restoring a 1.4 backup keeps
+  the packs on the phone.  Android's own backup includes them too.
 
 ## Daily Puzzle
 
