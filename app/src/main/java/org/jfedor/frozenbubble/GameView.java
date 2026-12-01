@@ -1871,6 +1871,14 @@ public class GameView extends SurfaceView
      * paused, and the next tap starts it (and closes the banner).
      */
     private volatile boolean mParBannerHeld = false;
+    /**
+     * The banner was held (so it has its "Tap to ..." line): it keeps
+     * that size and line while it fades after the tap, instead of
+     * shrinking and moving as it goes.
+     */
+    private boolean     mParBannerTall   = false;
+    /** Its line says "Tap to continue" (resumed part way), not "play". */
+    private boolean     mParBannerResume = false;
     private final Paint mParPaint     = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF mParRect      = new RectF();
 
@@ -1908,6 +1916,7 @@ public class GameView extends SurfaceView
       }
       mParGame       = mFrozenGame1;
       mParBannerHeld = false;
+      mParBannerTall = false;
       mParBannerAge  = ((mFrozenGame1 != null) &&
                         (mFrozenGame1.getShots() == 0)) ? 0 : PAR_BANNER_TIME;
       return true;
@@ -1934,7 +1943,11 @@ public class GameView extends SurfaceView
           (currentPar() <= 0)) {
         return;
       }
+      if (!mParBannerHeld) {
+        mParBannerResume = (mFrozenGame1.getShots() > 0);
+      }
       mParBannerHeld = true;
+      mParBannerTall = true;
       mParBannerAge  = 0;   // full strength until the tap
       if (mFrozenGame1.pausePanelShown()) {
         mFrozenGame1.resume();   // only takes the panel away
@@ -1980,7 +1993,7 @@ public class GameView extends SurfaceView
       float s  = (float) mDisplayScale;
       float cx = (BEST_X * s) + mDisplayDX;
       float cy = (PAR_BANNER_Y * s) + mDisplayDY;
-      boolean held = mParBannerHeld;
+      boolean held = mParBannerTall;   // its size and line, until gone
       float w  = 206 * s;
       float h  = (held ? 96 : 80) * s;
       if (held) {
@@ -2051,7 +2064,7 @@ public class GameView extends SurfaceView
         p.setTextSize(10 * s);
         p.setColor(0xFFC8E6FF);
         p.setAlpha((int) (0xC8 * a));
-        canvas.drawText(mContext.getString((shots > 0)
+        canvas.drawText(mContext.getString(mParBannerResume
                             ? R.string.par_banner_resume
                             : R.string.par_banner_tap),
                         cx, cy + (42 * s), p);
