@@ -364,6 +364,7 @@
     <item quantity="other">%d 发以内</item>
   </plurals>
   <string name="par_banner_tap">点击开始</string>
+  <string name="par_banner_resume">点击继续</string>
   <string name="par_counter">发射 %1$d / 标准杆 %2$d</string>
   <string name="par_counter_left">剩 %1$d 发</string>
 </resources>

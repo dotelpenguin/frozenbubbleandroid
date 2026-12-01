@@ -1920,16 +1920,18 @@ public class GameView extends SurfaceView
     }
 
     /**
-     * While the game is paused at the start of a level (a new level, a
-     * Continue, after Level cleared), the par banner replaces the pause
-     * panel, so there is one screen to tap past, not two.  Called as
-     * each frame is drawn (holding mSurfaceHolder).
+     * While a Puzzle level with a par is paused (at its start, on
+     * Continue, after Level cleared, or coming back to the app part way
+     * through), the par banner replaces the pause panel, so there is
+     * one screen to tap past, not two.  Called as each frame is drawn
+     * (holding mSurfaceHolder).
      */
     private void holdParBannerWhilePaused() {
       syncParGame();
       if ((mMode != stateEnum.PAUSED) || mMenuDim || (numPlayers != 1) ||
           FrozenBubble.arcadeGame || (mFrozenGame1 == null) ||
-          (mFrozenGame1.getShots() > 0) || !parBannerShowing()) {
+          (mFrozenGame1 != mParGame) || (game1Status != gameEnum.PLAYING) ||
+          (currentPar() <= 0)) {
         return;
       }
       mParBannerHeld = true;
@@ -2023,15 +2025,22 @@ public class GameView extends SurfaceView
       p.setTypeface(android.graphics.Typeface.DEFAULT);
       p.setTextSize(11 * s);
       p.setTextAlign(Paint.Align.LEFT);
-      String stars = "\u2605\u2605\u2605 ";
-      String goal  = mContext.getResources().getQuantityString(
+      // The stars still to be had (all three at the start; part way
+      // through, the lost ones dimmed as on the live counter).
+      int    shots  = mFrozenGame1.getShots();
+      int    lit    = com.efortin.frozenbubble.LevelPacks.stars(shots, par);
+      String stars  = "\u2605\u2605\u2605 ";
+      String goal   = mContext.getResources().getQuantityString(
           R.plurals.par_banner_goal, par, par);
-      float starsW = p.measureText(stars);
+      float  starsW = p.measureText(stars);
+      float  starW  = p.measureText("\u2605");
       float x = cx - ((starsW + p.measureText(goal)) / 2);
       float y = cy + (28 * s);
-      p.setColor(PAR_GOLD);
-      p.setAlpha((int) (255 * a));
-      canvas.drawText(stars, x, y, p);
+      for (int i = 0; i < 3; i++) {
+        p.setColor((i < lit) ? PAR_GOLD : 0x59FFFFFF);
+        p.setAlpha((int) (((i < lit) ? 255 : 0x59) * a));
+        canvas.drawText(stars, i, i + 1, x + (i * starW), y, p);
+      }
       p.setColor(0xFFF0FAFF);
       p.setAlpha((int) (255 * a));
       canvas.drawText(goal, x + starsW, y, p);
@@ -2042,7 +2051,9 @@ public class GameView extends SurfaceView
         p.setTextSize(10 * s);
         p.setColor(0xFFC8E6FF);
         p.setAlpha((int) (0xC8 * a));
-        canvas.drawText(mContext.getString(R.string.par_banner_tap),
+        canvas.drawText(mContext.getString((shots > 0)
+                            ? R.string.par_banner_resume
+                            : R.string.par_banner_tap),
                         cx, cy + (42 * s), p);
       }
     }

@@ -374,6 +374,7 @@
     <item quantity="other">em %d tiros ou menos</item>
   </plurals>
   <string name="par_banner_tap">Toque para jogar</string>
+  <string name="par_banner_resume">Toque para continuar</string>
   <string name="par_counter">Tiros %1$d / par %2$d</string>
   <string name="par_counter_left">restam %1$d</string>
 </resources>

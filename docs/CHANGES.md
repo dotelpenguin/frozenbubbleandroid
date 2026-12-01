@@ -189,7 +189,9 @@ Java packages keep their original names (the Gradle `namespace`).
   a level editor's test.  When a level opens paused (Continue, after
   Level cleared, coming back to the app before the first shot) the
   banner takes the pause panel's place with "Tap to play": one tap
-  starts the level (without firing) and closes it.
+  starts the level (without firing) and closes it.  Resuming a level
+  part way through (Continue, back to the app) shows it too, with the
+  stars still to be had and "Tap to continue".
 - **Tap the sign to swap**: tapping the "1 UP" sign at the top swaps
   bubbles, like tapping the next bubble, for one-handed play.  Also
   Arcade's score sign, Vs CPU and Wi-Fi / Bluetooth games (your own
