@@ -477,6 +477,8 @@ public class FrozenGame extends GameScreen {
 
   /** How long the "no swapping" sign shows after a try, in steps. */
   public static final int SWAP_DENIED_TIME = 25;
+  /** The frozen next bubble's shake after a swap try, x per step. */
+  private static final int[] SWAP_SHAKE = { -3, 3, -3, 2, -2, 1, 0 };
   private int swapDeniedAge = SWAP_DENIED_TIME;
 
   /** Steps since a swap was refused (SWAP_DENIED_TIME or more: none). */
@@ -825,6 +827,16 @@ public class FrozenGame extends GameScreen {
     if (swapDeniedAge < SWAP_DENIED_TIME) {
       swapDeniedAge++;
     }
+    if (ludicrous() && (nextBubble != null)) {
+      // The frozen next bubble (34 x 42 art, 1 left and up of the
+      // 32 x 32 bubble, as on a lost game), shaking after a swap try.
+      boolean frozen =
+          (FrozenBubble.getColorMode() == FrozenBubble.GAME_NORMAL);
+      int shake = (swapDeniedAge < SWAP_SHAKE.length)
+          ? SWAP_SHAKE[swapDeniedAge] : 0;
+      nextBubble.absoluteMove(new android.graphics.Point(
+          (frozen ? 301 : 302) + shake, frozen ? 439 : 440));
+    }
   }
 
   public long getScore() {
@@ -946,9 +958,12 @@ public class FrozenGame extends GameScreen {
 
   public void paint(Canvas c, double scale, int dx, int dy) {
     if (FrozenBubble.getColorMode() == FrozenBubble.GAME_NORMAL) {
-        nextBubble.changeImage(bubbles[nextColor]);
+      // Ludicrous: the next bubble is frozen in place (no swapping).
+      nextBubble.changeImage(ludicrous() ? frozenBubbles[nextColor]
+                                         : bubbles[nextColor]);
     }
     else {
+      // Colourblind bubbles keep their symbols (the frozen art has none).
       nextBubble.changeImage(bubblesBlind[nextColor]);
     }
     /*
@@ -1870,7 +1885,11 @@ public class FrozenGame extends GameScreen {
 
   public void swapNextLaunchBubble() {
     if (ludicrous()) {
-      // No swapping at Ludicrous (button, sign tap and key alike).
+      // No swapping at Ludicrous (button, sign tap and key alike): the
+      // frozen next bubble shakes and cracks, with an icy clink.
+      if (swapDeniedAge >= SWAP_SHAKE.length) {
+        soundManager.playSound("rebound", R.raw.rebound);
+      }
       swapDeniedAge = 0;
       return;
     }

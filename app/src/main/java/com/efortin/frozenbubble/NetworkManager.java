@@ -125,7 +125,17 @@ public class NetworkManager extends Thread
    */
   private static final long ACTION_TIMEOUT   = 521L;
   private static final long STATUS_TIMEOUT   = 503L;
-  private static final byte PROTOCOL_VERSION = 1;
+  /*
+   * 1: the original Frozen Bubble, and Frozen Bubble HD up to 1.5 (which
+   * never checked it).  2: Frozen Bubble HD 1.6 on, which also sends
+   * its app version after the status message and only plays a phone on
+   * the same version (the games' rules have changed since the fork).
+   */
+  private static final byte PROTOCOL_VERSION = 2;
+  /** After a status message: app version code (4 bytes), name length
+   *  (1) and name (ASCII, up to 15).  Older versions ignore it. */
+  private static final int  VERSION_MAX_NAME = 15;
+  private static final int  VERSION_BYTES    = 4 + 1 + VERSION_MAX_NAME;
 
   private boolean          gameFinished;
   private boolean          missedAction;
@@ -565,6 +575,10 @@ public class NetworkManager extends Thread
      */
     public byte playerID;
     public byte protocolVersion;
+    /** The app version sent after the status (0 / null: not sent, so
+     *  the original Frozen Bubble or Frozen Bubble HD 1.5 or older). */
+    public int    appVersion     = 0;
+    public String appVersionName = null;
     /*
      * The following action IDs represent the associated player's
      * current game state.  localActionID will refer to that player's
@@ -1008,7 +1022,9 @@ public class NetworkManager extends Thread
       buffer[startIndex++] = intBytes[3];
       buffer[startIndex++] = (byte) ((prefs.colorMode == true)?1:0);
       buffer[startIndex++] = (byte) ((prefs.compressor == true)?1:0);
-      toByteArray(prefs.difficulty, intBytes);
+      // At most Insane: two player games have no Ludicrous, and an
+      // older phone would pick colours from a range one too big.
+      toByteArray(LevelManager.colours(prefs.difficulty), intBytes);
       buffer[startIndex++] = intBytes[0];
       buffer[startIndex++] = intBytes[1];
       buffer[startIndex++] = intBytes[2];
@@ -1050,7 +1066,65 @@ public class NetworkManager extends Thread
     if (remoteStatus == null)
       return false;
     else
-      return localStatus.readyToPlay && remoteStatus.readyToPlay;
+      return localStatus.readyToPlay && remoteStatus.readyToPlay &&
+             versionsMatch();
+  }
+
+  /** Whether the other phone has told us its version (any status). */
+  public boolean remoteVersionKnown() {
+    return remoteStatus != null;
+  }
+
+  /**
+   * Whether the other phone runs this same version of Frozen Bubble HD
+   * (same protocol and app version code); only then can they play.
+   */
+  public boolean versionsMatch() {
+    return (remoteStatus != null) &&
+           (remoteStatus.protocolVersion == PROTOCOL_VERSION) &&
+           (remoteStatus.appVersion ==
+            org.jfedor.frozenbubble.BuildConfig.VERSION_CODE);
+  }
+
+  /** The other phone's version name ("1.6"), or null if it sent none. */
+  public String remoteVersionName() {
+    return (remoteStatus != null) ? remoteStatus.appVersionName : null;
+  }
+
+  /** Write this app's version after a status message. */
+  private static void writeVersion(byte[] buffer, int at) {
+    byte[] intBytes = new byte[4];
+    toByteArray(org.jfedor.frozenbubble.BuildConfig.VERSION_CODE, intBytes);
+    System.arraycopy(intBytes, 0, buffer, at, 4);
+    byte[] name = org.jfedor.frozenbubble.BuildConfig.VERSION_NAME
+        .getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+    int len = Math.min(name.length, VERSION_MAX_NAME);
+    buffer[at + 4] = (byte) len;
+    System.arraycopy(name, 0, buffer, at + 5, len);
+  }
+
+  /** Read the version after a status message, if there is one. */
+  private static void readVersion(PlayerStatus status, byte[] buffer,
+                                  int at, int length) {
+    if (length < (at + 5)) {
+      status.appVersion     = 0;      // an older version: none sent
+      status.appVersionName = null;
+      return;
+    }
+    byte[] intBytes = new byte[4];
+    System.arraycopy(buffer, at, intBytes, 0, 4);
+    status.appVersion = toInt(intBytes);
+    int len = Math.max(0, Math.min(Math.min(buffer[at + 4], VERSION_MAX_NAME),
+                                   length - (at + 5)));
+    StringBuilder name = new StringBuilder();
+    for (int i = 0; i < len; i++) {
+      char c = (char) (buffer[at + 5 + i] & 0x7F);
+      // Only what the game's font can show.
+      if (Character.isLetterOrDigit(c) || (c == '.') || (c == '-')) {
+        name.append(Character.toLowerCase(c));
+      }
+    }
+    status.appVersionName = name.toString();
   }
 
   private void getGameFieldData(GameFieldData gameData) {
@@ -1547,6 +1621,7 @@ public class NetworkManager extends Thread
       else {
         remoteStatus.copyFromBuffer(buffer, 1);
       }
+      readVersion(remoteStatus, buffer, 1 + STATUS_BYTES, length);
     }
 
     /*
@@ -1977,9 +2052,18 @@ public class NetworkManager extends Thread
    * @return <code>true</code> if the transmission was successful.
    */
   private boolean transmitStatus(PlayerStatus status) {
-    byte[] buffer = new byte[STATUS_BYTES + 1];
+    byte[] buffer = new byte[STATUS_BYTES + 1 + VERSION_BYTES];
     buffer[0] = MSG_ID_STATUS;
     status.copyToBuffer(buffer, 1);
+    writeVersion(buffer, 1 + STATUS_BYTES);
+    if ((remoteStatus != null) && !versionsMatch()) {
+      /*
+       * Another version: never say we are ready (byte 7 is readyToPlay:
+       * id, playerID, protocol, 2 + 2 action IDs), so an older phone,
+       * which doesn't check versions, doesn't start a game with us.
+       */
+      buffer[1 + 6] = 0;
+    }
     /*
      * Send the datagram via the UDP socket.
      */
@@ -2063,5 +2147,8 @@ public class NetworkManager extends Thread
       status.gotPrefsData = false;
     }
     status.readyToPlay = gameIsReadyForAction();
+    status.versionKnown  = remoteVersionKnown();
+    status.versionsMatch = versionsMatch();
+    status.remoteVersion = remoteVersionName();
   }
 };

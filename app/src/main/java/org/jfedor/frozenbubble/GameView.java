@@ -189,6 +189,12 @@ public class GameView extends SurfaceView
       public boolean readyToPlay;
       public String  localIpAddress;
       public String  remoteIpAddress;
+      /** The other phone has sent its status (and version, if any). */
+      public boolean versionKnown;
+      /** It runs this same version: only then can the game start. */
+      public boolean versionsMatch;
+      /** Its version name ("1.6"), or null: an older version. */
+      public String  remoteVersion;
 
       public NetworkStatus() {
         isConnected     = false;
@@ -1394,6 +1400,7 @@ public class GameView extends SurfaceView
           // in under it).
           drawScoreSign(canvas);
           drawScoreEffects(canvas);
+          drawSwapDenied(canvas);
         }
       }
       else if (numPlayers > 1) {
@@ -2221,6 +2228,77 @@ public class GameView extends SurfaceView
       canvas.drawText(text, x, y, paint);
     }
 
+    /*
+     * Ludicrous: a swap try cracks the frozen next bubble: a cold puff,
+     * white crack lines and a few ice chips, gone in about a second.
+     */
+    private final Paint mCrackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.Path mCrackPath = new android.graphics.Path();
+    /** The crack, in game pixels from the next bubble's centre. */
+    private static final float[][] CRACK_LINES = {
+      { 0, -14,  -3, -5,   4, 1,  -2, 9,   1, 16 },
+      { 4, 1,  13, -3 },
+      { -3, -5,  -13, -8 },
+    };
+    /** Ice chips flying out: start angle (degrees) and speed. */
+    private static final float[][] CRACK_CHIPS = {
+      { -150, 30 }, { -40, 34 }, { 20, 26 }, { 160, 24 }, { -95, 22 },
+    };
+
+    private void drawSwapDenied(Canvas canvas) {
+      if ((mFrozenGame1 == null) || !mFrozenGame1.ludicrous()) {
+        return;
+      }
+      int age = mFrozenGame1.getSwapDeniedAge();
+      if (age >= FrozenGame.SWAP_DENIED_TIME) {
+        return;
+      }
+      float t  = (age + Sprite.interpolationAlpha()) /
+                 FrozenGame.SWAP_DENIED_TIME;
+      float a  = Math.max(0f, 1f - t);
+      float s  = (float) mDisplayScale;
+      float cx = (318 * s) + mDisplayDX;   // the next bubble's centre
+      float cy = (456 * s) + mDisplayDY;
+      Paint p  = mCrackPaint;
+      // A cold puff that grows and fades.
+      p.setStyle(Paint.Style.FILL);
+      p.setShader(new android.graphics.RadialGradient(cx, cy,
+          Math.max(1f, (20 + (16 * t)) * s),
+          new int[] { 0xFFE6F8FF, 0x0096D7FF },
+          null, android.graphics.Shader.TileMode.CLAMP));
+      p.setAlpha((int) (150 * a));
+      canvas.drawCircle(cx, cy, (20 + (16 * t)) * s, p);
+      p.setShader(null);
+      // The crack: white lines, bright at first.
+      p.setStyle(Paint.Style.STROKE);
+      p.setStrokeCap(Paint.Cap.ROUND);
+      p.setStrokeJoin(Paint.Join.ROUND);
+      p.setStrokeWidth(1.6f * s);
+      p.setColor(0xFFFFFFFF);
+      p.setAlpha((int) (255 * Math.min(1f, a * 1.5f)));
+      for (float[] line : CRACK_LINES) {
+        mCrackPath.reset();
+        mCrackPath.moveTo(cx + (line[0] * s), cy + (line[1] * s));
+        for (int i = 2; i < line.length; i += 2) {
+          mCrackPath.lineTo(cx + (line[i] * s), cy + (line[i + 1] * s));
+        }
+        canvas.drawPath(mCrackPath, p);
+      }
+      // Ice chips flying out and falling.
+      p.setStyle(Paint.Style.FILL);
+      p.setColor(0xFFE6F7FF);
+      p.setAlpha((int) (255 * a));
+      for (float[] chip : CRACK_CHIPS) {
+        double ang = Math.toRadians(chip[0]);
+        float  d   = chip[1] * t;
+        float  x   = cx + (float) (Math.cos(ang) * d * s);
+        float  y   = cy + (float) ((Math.sin(ang) * d) + (30 * t * t)) * s;
+        float  r   = 2.2f * s;
+        canvas.drawRect(x - r, y - r, x + r, y + r, p);
+      }
+      p.setAlpha(255);
+    }
+
     /** "+150" rising from cleared bubbles, and the combo flash. */
     private void drawScoreEffects(Canvas canvas) {
       if ((mFrozenGame1 == null) || (mFont == null)) {
@@ -2438,6 +2516,32 @@ public class GameView extends SurfaceView
       else {
         mFont.print("waiting for player " + status.remotePlayerId + "...",
                     x, y, canvas, mDisplayScale, mDisplayDX, mDisplayDY);
+        return;
+      }
+
+      /*
+       * Both phones must run the same version of Frozen Bubble HD (the
+       * rules have changed since the original): show both, and stop
+       * here if they differ.
+       */
+      mFont.print("this phone: hd " + BuildConfig.VERSION_NAME.toLowerCase(),
+                  x, y, canvas, mDisplayScale, mDisplayDX, mDisplayDY);
+      y += ysp;
+      if (!status.versionKnown) {
+        return;
+      }
+      mFont.print("other phone: " + (((status.remoteVersion == null) ||
+                                       status.remoteVersion.isEmpty())
+                                     ? "older version"
+                                     : "hd " + status.remoteVersion),
+                  x, y, canvas, mDisplayScale, mDisplayDX, mDisplayDY);
+      y += ysp;
+      if (!status.versionsMatch) {
+        mFont.print("need the same version!", x, y, canvas,
+                    mDisplayScale, mDisplayDX, mDisplayDY);
+        y += ysp;
+        mFont.print("update both phones.", x, y, canvas,
+                    mDisplayScale, mDisplayDX, mDisplayDY);
         return;
       }
 

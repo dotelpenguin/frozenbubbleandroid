@@ -252,6 +252,11 @@ Java packages keep their original names (the Gradle `namespace`).
 - **Live score** on a wooden sign above "1 UP".
 - The "+points" that rise from cleared bubbles stay 2.4 s (was 1.2 s)
   and fade slowly at the end, so they can be read.
+- **Ludicrous** difficulty (1.6), after Insane: Insane's 8 colours,
+  rows come in about 18% faster, no swapping bubbles, score ×4.  The
+  next bubble is frozen (the game's frozen-bubble art; colourblind
+  bubbles keep their symbols); trying to swap shakes it, cracks the
+  ice with a few chips and an icy clink.
 - The combo multiplier stops at ×3 (5 clearing shots in a row), but
   the streak keeps counting: past ×3 the flash reads "COMBO 8 ×3!", and
   the game-over summary and Stats show the longest streak.
@@ -283,6 +288,13 @@ Java packages keep their original names (the Gradle `namespace`).
   are paired.
 - Wi-Fi: works out the phone's address and broadcast address the
   current way, including when a phone shares its own hotspot.
+- **Same version only** (1.6): Wi-Fi and Bluetooth games check that
+  both phones run the same version of Frozen Bubble HD.  The waiting
+  screen shows "this phone" and "other phone"; with different versions
+  (or the original Frozen Bubble, whose rules differ) it says so and
+  the game doesn't start.  (Protocol version 2; the app version is sent
+  after the status message, which older versions ignore.)  The
+  difficulty sent to the other phone is never above Insane.
 
 ## Saving and scores
 
