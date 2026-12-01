@@ -1879,13 +1879,16 @@ public class GameView extends SurfaceView
         return 0;
       }
       String pack = com.efortin.frozenbubble.LevelPacks.current(mContext);
-      if ((mPars == null) || (pack == null) || !pack.equals(mParsPack)) {
-        mPars     = com.efortin.frozenbubble.LevelPacks.pars(mContext, pack);
+      // One read of the field: newGame() may clear it on another thread.
+      int[] pars = mPars;
+      if ((pars == null) || (pack == null) || !pack.equals(mParsPack)) {
+        pars      = com.efortin.frozenbubble.LevelPacks.pars(mContext, pack);
+        mPars     = pars;
         mParsPack = pack;
       }
       int level = getCurrentLevelIndex();
-      return ((mPars != null) && (level >= 0) && (level < mPars.length))
-          ? mPars[level] : 0;
+      return ((pars != null) && (level >= 0) && (level < pars.length))
+          ? pars[level] : 0;
     }
 
     /** Each game step: start the banner for a new level, age it. */
