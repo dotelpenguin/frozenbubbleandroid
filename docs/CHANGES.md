@@ -221,6 +221,10 @@ Java packages keep their original names (the Gradle `namespace`).
   the **streak** (days in a row); Play Again tries for fewer shots.  A
   missed day stays missed: there is no catching up.
 - Stats: puzzles solved, the current streak and the best streak.
+- The Daily Puzzle button's badge (date bubble or check) always stays
+  on screen: the menu is sized to the space it really has (system bars,
+  cutouts, split screen) and the badge moves in if it would reach the
+  edge.
 - The generator (`DailyPuzzle.java`) uses its own random numbers, so a
   date gives the same level in every version: changing the generator
   changes every day's level.
@@ -276,8 +280,9 @@ Java packages keep their original names (the Gradle `namespace`).
   thin spaces (12 345) instead of commas.  Puzzle best scores show per
   level in Choose Level.
 - **Stats** tab on High Scores: games played, time played, bubbles
-  cleared and accuracy in big bubbles; Puzzle levels won and lost and
-  each pack's progress (with a bar); Arcade games, best score, biggest
+  cleared and your stars (★ earned of all possible, in a gold bubble)
+  in big bubbles, accuracy under them; Puzzle levels won and lost and
+  each pack's progress (with a bar) and stars; Arcade games, best score, biggest
   drop and best combo; 2 Player wins and losses against the CPU, locally
   and over Wi-Fi / Bluetooth.  Only your own play counts.  Reset Stats
   clears them (scores and level progress are kept).

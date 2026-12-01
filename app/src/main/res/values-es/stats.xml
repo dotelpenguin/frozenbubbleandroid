@@ -15,4 +15,6 @@
   <string name="st_reset_q">¿Reiniciar todos los datos? Los récords y el progreso de los niveles se conservan.</string>
   <string name="st_time_h">%1$d h %2$02d min</string>
   <string name="st_time_m">%1$d min</string>
+  <string name="st_stars_of">de %1$s estrellas</string>
+  <string name="st_pack_stars_desc">%1$d de %2$d estrellas</string>
 </resources>

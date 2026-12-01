@@ -637,11 +637,67 @@ public class HomeScreen extends Activity {
     badge.setFocusable(false);
     cell.addView(badge, new FrameLayout.LayoutParams(size, size,
         Gravity.TOP | Gravity.END));
-    badge.setTranslationX(size * 0.3f);
-    badge.setTranslationY(-size * 0.35f);
+    final float overX = size * 0.3f;
+    final float overY = -size * 0.35f;
+    badge.setTranslationX(overX);
+    badge.setTranslationY(overY);
     // Above the button (which has its own elevation when pressed).
     badge.setElevation(8 * dp);
+    // The badge hangs over the button's corner; on narrow or inset
+    // screens that corner can be close to the edge, so after each
+    // layout pull it back in to stay fully on screen.
+    final View badgeView = badge;
+    final int  edge      = (int) (4 * dp);
+    final android.view.ViewTreeObserver.OnGlobalLayoutListener keepIn =
+        () -> keepBadgeOnScreen(badgeView, overX, overY, edge);
+    badge.addOnAttachStateChangeListener(
+        new View.OnAttachStateChangeListener() {
+          @Override
+          public void onViewAttachedToWindow(View v) {
+            v.getViewTreeObserver().addOnGlobalLayoutListener(keepIn);
+          }
+          @Override
+          public void onViewDetachedFromWindow(View v) {
+            v.getViewTreeObserver().removeOnGlobalLayoutListener(keepIn);
+          }
+        });
     return cell;
+  }
+
+  /**
+   * Keep the Daily Puzzle badge inside the menu's visible area: shift it
+   * left (or down) from its normal overhang just enough that it stays
+   * {@code edge} pixels clear of the layout's edge.
+   */
+  private void keepBadgeOnScreen(View badge, float overX, float overY,
+                                 int edge) {
+    if (myLayout == null || badge.getWidth() == 0 ||
+        !badge.isAttachedToWindow()) {
+      return;
+    }
+    // The badge's untranslated position in myLayout's coordinates.
+    float left = badge.getLeft();
+    float top  = badge.getTop();
+    android.view.ViewParent p = badge.getParent();
+    while (p instanceof View && p != myLayout) {
+      View pv = (View) p;
+      left += pv.getLeft() + pv.getTranslationX() - pv.getScrollX();
+      top  += pv.getTop()  + pv.getTranslationY() - pv.getScrollY();
+      p = pv.getParent();
+    }
+    if (p != myLayout) {
+      return;
+    }
+    float maxRight = myLayout.getWidth() - myLayout.getPaddingRight() - edge;
+    float minTop   = myLayout.getPaddingTop() + edge;
+    float tx = Math.min(overX, maxRight - (left + badge.getWidth()));
+    float ty = Math.max(overY, minTop - top);
+    if (tx != badge.getTranslationX()) {
+      badge.setTranslationX(tx);
+    }
+    if (ty != badge.getTranslationY()) {
+      badge.setTranslationY(ty);
+    }
   }
 
   private void arrangeHomeGrid() {
@@ -654,11 +710,34 @@ public class HomeScreen extends Activity {
     float dp = getResources().getDisplayMetrics().density;
     // The home screen art is 3:4, letterboxed in the middle: each button
     // takes a little under half its width.
+    // Use the space the menu really has (the content view is padded by
+    // system bars and cutouts, and split screen or a foldable can make
+    // the window narrower than the display), falling back to the
+    // display before the first layout.
     int screenW = getResources().getDisplayMetrics().widthPixels;
     int screenH = getResources().getDisplayMetrics().heightPixels;
+    if (myLayout.getWidth() > 0 && myLayout.getHeight() > 0) {
+      screenW = myLayout.getWidth() - myLayout.getPaddingLeft()
+                - myLayout.getPaddingRight();
+      screenH = myLayout.getHeight() - myLayout.getPaddingTop()
+                - myLayout.getPaddingBottom();
+    }
+    else {
+      View content = getWindow().findViewById(android.R.id.content);
+      if (content != null && content.getWidth() > 0) {
+        screenW = content.getWidth() - content.getPaddingLeft()
+                  - content.getPaddingRight();
+        screenH = content.getHeight() - content.getPaddingTop()
+                  - content.getPaddingBottom();
+      }
+    }
     int artW    = Math.min(screenW, (screenH * 3) / 4);
-    int cellW   = Math.min((int) (artW * 0.42f), (int) (200 * dp));
     int margin  = (int) (5 * dp);
+    // Two buttons and their margins, plus room for the Daily badge's
+    // overhang (about 9dp) and a little air, must fit across.
+    int fitW    = (screenW - 4 * margin - (int) (2 * 14 * dp)) / 2;
+    int cellW   = Math.min(Math.min((int) (artW * 0.42f), fitW),
+                           (int) (200 * dp));
     LinearLayout grid = new LinearLayout(this);
     grid.setId(BTN18_ID);
     grid.setOrientation(LinearLayout.VERTICAL);

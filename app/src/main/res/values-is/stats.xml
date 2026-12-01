@@ -15,4 +15,6 @@
   <string name="st_reset_q">Endurstilla alla tölfræði? Stigataflan og framvinda í borðum haldast.</string>
   <string name="st_time_h">%1$d klst. %2$02d mín.</string>
   <string name="st_time_m">%1$d mín.</string>
+  <string name="st_stars_of">af %1$s stjörnum</string>
+  <string name="st_pack_stars_desc">%1$d af %2$d stjörnum</string>
 </resources>

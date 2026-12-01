@@ -15,4 +15,6 @@
   <string name="st_reset_q">Effacer toutes les stats ? Les records et la progression des niveaux sont conservés.</string>
   <string name="st_time_h">%1$d h %2$02d</string>
   <string name="st_time_m">%1$d min</string>
+  <string name="st_stars_of">sur %1$s étoiles</string>
+  <string name="st_pack_stars_desc">%1$d étoiles sur %2$d</string>
 </resources>

@@ -15,4 +15,6 @@
   <string name="st_reset_q">重置所有统计？高分榜和关卡进度会保留。</string>
   <string name="st_time_h">%1$d 小时 %2$02d 分</string>
   <string name="st_time_m">%1$d 分钟</string>
+  <string name="st_stars_of">共 %1$s 颗星</string>
+  <string name="st_pack_stars_desc">%1$d / %2$d 颗星</string>
 </resources>

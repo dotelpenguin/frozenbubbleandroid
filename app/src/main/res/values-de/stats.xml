@@ -15,4 +15,6 @@
   <string name="st_reset_q">Alle Statistiken löschen? Bestenliste und Level-Fortschritt bleiben erhalten.</string>
   <string name="st_time_h">%1$d Std. %2$02d Min.</string>
   <string name="st_time_m">%1$d Min.</string>
+  <string name="st_stars_of">von %1$s Sternen</string>
+  <string name="st_pack_stars_desc">%1$d von %2$d Sternen</string>
 </resources>

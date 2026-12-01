@@ -406,17 +406,34 @@ public class HighScores {
     tiles.addView(tile(R.drawable.bubble_7_hd,
                        count(Stats.get(Stats.POPPED) + Stats.get(Stats.DROPPED)),
                        R.string.st_cleared));
-    tiles.addView(tile(R.drawable.bubble_4_hd,
-                       (shots > 0) ? Math.round(100.0 * clears / shots) + "%" : "–",
-                       R.string.st_accuracy));
+    // Stars from every pack (built-in and My Levels), in a gold bubble.
+    List<String> packs = LevelPacks.ids(activity);
+    List<int[]> progress = new ArrayList<int[]>();
+    int earned = 0, possible = 0;
+    for (String pack : packs) {
+      int[] p = packProgress(pack);
+      progress.add(p);
+      earned   += p[2];
+      possible += p[3];
+    }
+    tiles.addView(starTile(earned, possible));
     box.addView(tiles);
+    // Accuracy (every mode) moves from the bubbles to a line under them.
+    LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.WRAP_CONTENT,
+        LinearLayout.LayoutParams.WRAP_CONTENT);
+    LinearLayout accuracy = statRow(activity.getString(R.string.st_accuracy),
+        (shots > 0) ? Math.round(100.0 * clears / shots) + "%" : "–");
+    alp.width = accuracy.getLayoutParams().width;
+    alp.setMargins(0, (int) (6 * dp), 0, (int) (3 * dp));
+    box.addView(accuracy, alp);
 
-    // Puzzle: levels won and lost, then each pack's progress.
+    // Puzzle: levels won and lost, then each pack's progress and stars.
     box.addView(heading(R.string.home_puzzle));
     box.addView(statRow(activity.getString(R.string.st_levels),
                         wonLost(Stats.PUZZLE_WON, Stats.PUZZLE_LOST)));
-    for (String pack : LevelPacks.ids(activity)) {
-      box.addView(packRow(pack));
+    for (int i = 0; i < packs.size(); i++) {
+      box.addView(packRow(packs.get(i), progress.get(i)));
     }
 
     // Arcade.
@@ -481,7 +498,8 @@ public class HighScores {
   }
 
   /** A headline number in a bubble, its name under it. */
-  private View tile(int bubbleId, String value, int labelId) {
+  private View tile(int bubbleId, String value, int labelId,
+                    Object... labelArgs) {
     LinearLayout cell = new LinearLayout(activity);
     cell.setOrientation(LinearLayout.VERTICAL);
     cell.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -497,14 +515,37 @@ public class HighScores {
     f.addView(v, new android.widget.FrameLayout.LayoutParams(size, size,
                                                             Gravity.CENTER));
     cell.addView(f, new LinearLayout.LayoutParams(size, size));
-    TextView name = label(activity.getString(labelId), 12, Typeface.DEFAULT_BOLD,
-                          Color.WHITE);
+    cell.setTag(v);   // the value, for callers that restyle it
+    TextView name = label((labelArgs.length > 0)
+                          ? activity.getString(labelId, labelArgs)
+                          : activity.getString(labelId), 12,
+                          Typeface.DEFAULT_BOLD, Color.WHITE);
     name.setMaxLines(2);
     cell.addView(name);
     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
         (int) (80 * dp), LinearLayout.LayoutParams.WRAP_CONTENT);
     lp.setMargins((int) (1 * dp), (int) (4 * dp), (int) (1 * dp), (int) (4 * dp));
     cell.setLayoutParams(lp);
+    return cell;
+  }
+
+  /** Gold, for the stars (as on Choose Level). */
+  private static final int STAR_COLOR = 0xFFFFD34D;
+
+  /**
+   * The stars headline: "★ 186" on a yellow game bubble, "of 375 stars"
+   * under it.
+   */
+  private View starTile(int earned, int possible) {
+    String number = count(earned);
+    View cell = tile(R.drawable.bubble_5_hd, "\u2605 " + number,
+                     R.string.st_stars_of, count(possible));
+    // Dark text on the yellow bubble, like the Daily Puzzle badge.
+    TextView value = (TextView) cell.getTag();
+    value.setTextColor(0xFF3A2600);
+    value.setShadowLayer(0, 0, 0, 0);
+    // Screen readers say "186", then the label "of 375 stars".
+    value.setContentDescription(number);
     return cell;
   }
 
@@ -516,7 +557,7 @@ public class HighScores {
   }
 
   /** A line: a name on the left, its value on the right. */
-  private LinearLayout statRow(String name, String value) {
+  private LinearLayout statRow(String name, CharSequence value) {
     LinearLayout row = new LinearLayout(activity);
     row.setOrientation(LinearLayout.HORIZONTAL);
     row.setGravity(Gravity.CENTER_VERTICAL);
@@ -544,17 +585,60 @@ public class HighScores {
     return row;
   }
 
-  /** A level pack: its name, levels completed of all, and a bar. */
-  private View packRow(String pack) {
+  /**
+   * A level pack's progress: { levels completed, levels, stars earned,
+   * stars possible }.  Stars count each level's best (fewest shots)
+   * against its par, as on Choose Level; levels without a par add none.
+   */
+  private int[] packProgress(String pack) {
     int total = LevelPacks.countLevels(activity, pack);
-    java.util.Set<Integer> done = new java.util.HashSet<Integer>();
+    Map<Integer, Integer> fewest = new TreeMap<Integer, Integer>();
     for (HighscoreDO hi : loadAll(activity, LevelPacks.dbName(pack))) {
-      if ((hi.getLevel() >= 0) && (hi.getLevel() < total)) {
-        done.add(hi.getLevel());
+      int level = hi.getLevel();
+      if ((level >= 0) && (level < total)) {
+        Integer old = fewest.get(level);
+        if ((old == null) || (hi.getShots() < old)) {
+          fewest.put(level, hi.getShots());
+        }
       }
     }
-    LinearLayout row = statRow(LevelPacks.name(activity, pack),
-                               done.size() + " / " + total);
+    int[] pars = LevelPacks.pars(activity, pack);
+    int earned = 0, possible = 0;
+    for (int level = 0; level < Math.min(total, pars.length); level++) {
+      if (pars[level] <= 0) {
+        continue;
+      }
+      possible += 3;
+      Integer shots = fewest.get(level);
+      if (shots != null) {
+        earned += LevelPacks.stars(shots, pars[level]);
+      }
+    }
+    return new int[] { fewest.size(), total, earned, possible };
+  }
+
+  /**
+   * A level pack: its name, levels completed of all, its stars (gold),
+   * and a bar.
+   */
+  private View packRow(String pack, int[] progress) {
+    int done  = progress[0];
+    int total = progress[1];
+    android.text.SpannableStringBuilder value =
+        new android.text.SpannableStringBuilder(done + " / " + total);
+    if (progress[3] > 0) {
+      int start = value.length();
+      value.append("   \u2605 ").append(Integer.toString(progress[2]))
+           .append(" / ").append(Integer.toString(progress[3]));
+      value.setSpan(new android.text.style.ForegroundColorSpan(STAR_COLOR),
+                    start, value.length(), 0);
+    }
+    LinearLayout row = statRow(LevelPacks.name(activity, pack), value);
+    if (progress[3] > 0) {
+      row.setContentDescription(LevelPacks.name(activity, pack) + ", " +
+          done + " / " + total + ", " + activity.getString(
+              R.string.st_pack_stars_desc, progress[2], progress[3]));
+    }
     LinearLayout wrap = new LinearLayout(activity);
     wrap.setOrientation(LinearLayout.VERTICAL);
     wrap.setLayoutParams(row.getLayoutParams());
@@ -576,7 +660,7 @@ public class HighScores {
     f.setCornerRadius(3 * dp);
     f.setColor(0xFF6FD3FF);
     fill.setBackground(f);
-    float part = (total > 0) ? (float) done.size() / total : 0f;
+    float part = (total > 0) ? (float) done / total : 0f;
     bar.addView(fill, new LinearLayout.LayoutParams(0, (int) (5 * dp), part));
     bar.addView(new View(activity), new LinearLayout.LayoutParams(0,
         (int) (5 * dp), 1f - part));
