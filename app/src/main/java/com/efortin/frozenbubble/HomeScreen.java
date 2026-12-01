@@ -733,9 +733,10 @@ public class HomeScreen extends Activity {
     }
     int artW    = Math.min(screenW, (screenH * 3) / 4);
     int margin  = (int) (5 * dp);
-    // Two buttons and their margins, plus room for the Daily badge's
-    // overhang (about 9dp) and a little air, must fit across.
-    int fitW    = (screenW - 4 * margin - (int) (2 * 14 * dp)) / 2;
+    // Two buttons and their margins, plus the grid's side padding for
+    // the Daily badge's overhang (12dp each side) and a little air,
+    // must fit across.
+    int fitW    = (screenW - 4 * margin - (int) (2 * 16 * dp)) / 2;
     int cellW   = Math.min(Math.min((int) (artW * 0.42f), fitW),
                            (int) (200 * dp));
     LinearLayout grid = new LinearLayout(this);
@@ -775,6 +776,12 @@ public class HomeScreen extends Activity {
     }
     grid.setClipChildren(false);
     grid.setClipToPadding(false);
+    // myLayout clips each child to its own bounds, so the grid's bounds
+    // must take in the Daily badge's overhang past the right column
+    // (about 9dp beyond the button, 5dp of it beyond the margin).  The
+    // same padding on both sides keeps the menu centred.
+    int pad = (int) (12 * dp);
+    grid.setPadding(pad, 0, pad, 0);
     LayoutParams params = new LayoutParams(LayoutParams.WRAP_CONTENT,
                                            LayoutParams.WRAP_CONTENT);
     params.addRule(RelativeLayout.CENTER_IN_PARENT);
