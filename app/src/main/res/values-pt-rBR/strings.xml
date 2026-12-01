@@ -366,4 +366,13 @@
     <item quantity="one">%1$d nível</item>
     <item quantity="other">%1$d níveis</item>
   </plurals>
+  <!-- Par in Puzzle: the start banner and the live counter. -->
+  <string name="par_banner_level">NÍVEL %1$d</string>
+  <string name="par_banner_par">PAR %1$d</string>
+  <plurals name="par_banner_goal">
+    <item quantity="one">em %d tiro ou menos</item>
+    <item quantity="other">em %d tiros ou menos</item>
+  </plurals>
+  <string name="par_counter">Tiros %1$d / par %2$d</string>
+  <string name="par_counter_left">restam %1$d</string>
 </resources>

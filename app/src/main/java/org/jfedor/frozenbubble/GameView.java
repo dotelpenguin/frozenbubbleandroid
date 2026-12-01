@@ -1383,6 +1383,9 @@ public class GameView extends SurfaceView
       if (mFrozenGame1 != null) {
         mFrozenGame1.paint(canvas, mDisplayScale, mPlayer1DX, mDisplayDY);
       }
+      if ((numPlayers == 1) && !FrozenBubble.arcadeGame) {
+        drawParBanner(canvas);
+      }
       if (FrozenBubble.arcadeGame) {
         drawDifficulty(canvas);
         if (numPlayers == 1) {
@@ -1818,12 +1821,21 @@ public class GameView extends SurfaceView
                       mBestPaint);
     }
 
-    /** "Shots left: 5", for a Puzzle level with a shot limit. */
+    /**
+     * "Shots left: 5", for a Puzzle level with a shot limit; on a level
+     * with a par, the live par counter instead (with the shots left in
+     * it), so two lines don't stack.
+     */
     private void drawShotsLeft(Canvas canvas) {
       if (FrozenBubble.arcadeGame || (mFrozenGame1 == null)) {
         return;
       }
       int left = mFrozenGame1.shotsLeft();
+      int par  = currentPar();
+      if (par > 0) {
+        drawParCounter(canvas, par, left);
+        return;
+      }
       if (left < 0) {
         return;
       }
@@ -1836,6 +1848,179 @@ public class GameView extends SurfaceView
                       (float) ((BEST_X * mDisplayScale) + mDisplayDX),
                       (float) (((BEST_Y - 22) * mDisplayScale) + mDisplayDY),
                       mBestPaint);
+    }
+
+    /*
+     * Par (the 3-star target) in Puzzle: a banner as the level starts,
+     * then a live "Shots 6 / par 9 ★★★" above the Best line.
+     */
+    /** How long the start banner stays, in game steps (40 ms): 2.4 s. */
+    private static final int PAR_BANNER_TIME = 60;
+    /** Its fade out, in game steps (the first shot starts it at once). */
+    private static final int PAR_BANNER_FADE = 12;
+    /** Its centre, in game pixels. */
+    private static final int PAR_BANNER_Y    = 250;
+    private static final int PAR_GOLD        = 0xFFFFD34D;
+    private int[]       mPars         = null;   // the current pack's
+    private String      mParsPack     = null;
+    private FrozenGame  mParGame      = null;   // the game it was shown for
+    private int         mParBannerAge = PAR_BANNER_TIME;
+    private final Paint mParPaint     = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF mParRect      = new RectF();
+
+    /**
+     * The current Puzzle level's par, as used for its stars (0: none,
+     * as for a level editor's levels, the Daily Puzzle, Arcade and
+     * 2 player games).
+     */
+    private int currentPar() {
+      if (FrozenBubble.arcadeGame || mCustomLevels || (numPlayers != 1) ||
+          (FrozenBubble.dailyDate != null)) {
+        return 0;
+      }
+      String pack = com.efortin.frozenbubble.LevelPacks.current(mContext);
+      if ((mPars == null) || (pack == null) || !pack.equals(mParsPack)) {
+        mPars     = com.efortin.frozenbubble.LevelPacks.pars(mContext, pack);
+        mParsPack = pack;
+      }
+      int level = getCurrentLevelIndex();
+      return ((mPars != null) && (level >= 0) && (level < mPars.length))
+          ? mPars[level] : 0;
+    }
+
+    /** Each game step: start the banner for a new level, age it. */
+    private void tickParBanner() {
+      if (mFrozenGame1 != mParGame) {
+        // A new level (or game): show it, unless play is already under
+        // way (a restored game).
+        mParGame      = mFrozenGame1;
+        mParBannerAge = ((mFrozenGame1 != null) &&
+                         (mFrozenGame1.getShots() == 0)) ? 0 : PAR_BANNER_TIME;
+        return;
+      }
+      if ((mFrozenGame1 == null) || (mParBannerAge >= PAR_BANNER_TIME)) {
+        return;
+      }
+      mParBannerAge++;
+      if (mFrozenGame1.getShots() > 0) {
+        // The first shot: fade out now.
+        mParBannerAge = Math.max(mParBannerAge,
+                                 PAR_BANNER_TIME - PAR_BANNER_FADE);
+      }
+    }
+
+    /**
+     * "LEVEL 12 / PAR 9 / ★★★ in 9 shots or fewer" on a dark rounded
+     * panel mid-board as a Puzzle level starts, fading after ~2 s.
+     */
+    private void drawParBanner(Canvas canvas) {
+      if ((mFrozenGame1 == null) || (mFrozenGame1 != mParGame) ||
+          (mParBannerAge >= PAR_BANNER_TIME)) {
+        return;
+      }
+      int par = currentPar();
+      if (par <= 0) {
+        return;
+      }
+      float a = Math.min(1f, (PAR_BANNER_TIME - mParBannerAge) /
+                             (float) PAR_BANNER_FADE);
+      a *= Math.min(1f, (mParBannerAge + 1) / 4f);   // a quick fade in
+      float s  = (float) mDisplayScale;
+      float cx = (BEST_X * s) + mDisplayDX;
+      float cy = (PAR_BANNER_Y * s) + mDisplayDY;
+      float w  = 206 * s;
+      float h  = 80 * s;
+      Paint p  = mParPaint;
+      p.setShadowLayer(0, 0, 0, 0);
+      // A soft gold glow, the panel, its gold edge.
+      p.setStyle(Paint.Style.FILL);
+      p.setColor(PAR_GOLD);
+      p.setAlpha((int) (0x30 * a));
+      mParRect.set(cx - (w / 2) - (4 * s), cy - (h / 2) - (4 * s),
+                   cx + (w / 2) + (4 * s), cy + (h / 2) + (4 * s));
+      canvas.drawRoundRect(mParRect, 17 * s, 17 * s, p);
+      mParRect.set(cx - (w / 2), cy - (h / 2), cx + (w / 2), cy + (h / 2));
+      p.setColor(0xFF08183C);
+      p.setAlpha((int) (0xDB * a));
+      canvas.drawRoundRect(mParRect, 13 * s, 13 * s, p);
+      p.setStyle(Paint.Style.STROKE);
+      p.setStrokeWidth(2 * s);
+      p.setColor(PAR_GOLD);
+      p.setAlpha((int) (0xB3 * a));
+      canvas.drawRoundRect(mParRect, 13 * s, 13 * s, p);
+      p.setStyle(Paint.Style.FILL);
+      p.setTextAlign(Paint.Align.CENTER);
+      // LEVEL 12
+      p.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+      p.setTextSize(11 * s);
+      p.setColor(0xFFC8E6FF);
+      p.setAlpha((int) (255 * a));
+      canvas.drawText(mContext.getString(R.string.par_banner_level,
+                                         getCurrentLevelIndex() + 1),
+                      cx, cy - (21 * s), p);
+      // PAR 9
+      p.setTypeface(com.efortin.frozenbubble.ArcadeSummary.titleFont(mContext));
+      p.setTextSize(28 * s);
+      p.setColor(PAR_GOLD);
+      p.setAlpha((int) (255 * a));
+      canvas.drawText(mContext.getString(R.string.par_banner_par, par),
+                      cx, cy + (10 * s), p);
+      // ★★★ in 9 shots or fewer
+      p.setTypeface(android.graphics.Typeface.DEFAULT);
+      p.setTextSize(11 * s);
+      p.setTextAlign(Paint.Align.LEFT);
+      String stars = "\u2605\u2605\u2605 ";
+      String goal  = mContext.getResources().getQuantityString(
+          R.plurals.par_banner_goal, par, par);
+      float starsW = p.measureText(stars);
+      float x = cx - ((starsW + p.measureText(goal)) / 2);
+      float y = cy + (28 * s);
+      p.setColor(PAR_GOLD);
+      p.setAlpha((int) (255 * a));
+      canvas.drawText(stars, x, y, p);
+      p.setColor(0xFFF0FAFF);
+      p.setAlpha((int) (255 * a));
+      canvas.drawText(goal, x + starsW, y, p);
+    }
+
+    /**
+     * "Shots 6 / par 9 ★★★" low on the board, above the Best line: the
+     * stars this level would earn if cleared now, the lost ones dimmed
+     * (past par, past par + 50%).  With a shot limit, "· 4 left" after.
+     */
+    private void drawParCounter(Canvas canvas, int par, int left) {
+      int   shots = mFrozenGame1.getShots();
+      int   lit   = com.efortin.frozenbubble.LevelPacks.stars(shots, par);
+      float s     = (float) mDisplayScale;
+      Paint p     = mBestPaint;
+      p.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+      p.setTextSize((float) ((BEST_TEXT_SIZE + 3) * mDisplayScale));
+      p.setShadowLayer(2 * s, 0, 0, 0xE0102050);
+      p.setTextAlign(Paint.Align.LEFT);
+      String text  = mContext.getString(R.string.par_counter, shots, par) + "  ";
+      String stars = "\u2605\u2605\u2605";
+      String after = (left >= 0)
+          ? "  \u00B7 " + mContext.getString(R.string.par_counter_left, left)
+          : "";
+      float wText  = p.measureText(text);
+      float wStar  = p.measureText("\u2605");
+      float wAfter = p.measureText(after);
+      float x = (BEST_X * s) + mDisplayDX
+                - ((wText + (3 * wStar) + wAfter) / 2);
+      float y = ((BEST_Y - 22) * s) + mDisplayDY;
+      p.setColor(0xFFF0FAFF);
+      canvas.drawText(text, x, y, p);
+      x += wText;
+      for (int i = 0; i < 3; i++) {
+        p.setColor((i < lit) ? PAR_GOLD : 0x59FFFFFF);
+        canvas.drawText(stars, i, i + 1, x, y, p);
+        x += wStar;
+      }
+      if (left >= 0) {
+        p.setColor((left <= 3) ? 0xFFFF8A80 : 0xFFFFE082);
+        canvas.drawText(after, x, y, p);
+      }
+      p.setTextAlign(Paint.Align.CENTER);
     }
 
     private String bestText(int level) {
@@ -1955,9 +2140,12 @@ public class GameView extends SurfaceView
       }
       int fxTime = FrozenGame.SCORE_FX_TIME;
       for (FrozenGame.ScorePopup p : mFrozenGame1.getScorePopups()) {
-        float t     = p.age / (float) fxTime;
-        int   alpha = (int) (255 * Math.min(1f, 2f * (1f - t)));
-        drawFxText(canvas, "+" + scoreText(p.points), p.x, p.y - (28 * t),
+        float t     = p.age / (float) FrozenGame.POPUP_FX_TIME;
+        // Solid for the first 55%, then a slow fade; it rises quickly
+        // at first and then settles (ease-out), 32 game pixels in all.
+        int   alpha = (int) (255 * Math.min(1f, (1f - t) / 0.45f));
+        float rise  = 32f * (1f - (1f - t) * (1f - t));
+        drawFxText(canvas, "+" + scoreText(p.points), p.x, p.y - rise,
                    15f, alpha, android.graphics.Typeface.DEFAULT_BOLD,
                    0xFFFFF0A0, 0xFF5A2800);
       }
@@ -2503,6 +2691,7 @@ public class GameView extends SurfaceView
     public void newGame(boolean firstLevel) {
       game1Status  = gameEnum.PLAYING;
       levelStarted = true;
+      mPars        = null;   // re-read: a pack's pars can change
 
       synchronized(mSurfaceHolder) {
         if (numPlayers > 1) {
@@ -3139,6 +3328,7 @@ public class GameView extends SurfaceView
 
     /** Start of a logic step for each game's sprites. */
     private void tickGameSprites() {
+      tickParBanner();
       if (mFrozenGame1 != null) {
         mFrozenGame1.tickSprites();
         mFrozenGame1.tickEffects();

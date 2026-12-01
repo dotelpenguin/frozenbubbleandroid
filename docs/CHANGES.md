@@ -180,6 +180,13 @@ Java packages keep their original names (the Gradle `namespace`).
   level in Choose Level, with the pack's total by its name.  Pars for
   the built-in packs come from `tools/levels/par.py`.  Levels already
   cleared get their stars from their best scores.
+- **Par on the board**: as a Puzzle level starts, a banner shows
+  "LEVEL 12 / PAR 9 / ★★★ in 9 shots or fewer" for about 2 seconds
+  (it fades at once on the first shot); above the Best line, "Shots 6 /
+  par 9 ★★★" counts live, its stars dimming past par and par + 50%.
+  On a level with a shot limit it reads "… · 4 left" instead of a
+  separate Shots left line.  Not for the Daily Puzzle (no par yet) or
+  a level editor's test.
 - **Tap the sign to swap**: tapping the "1 UP" sign at the top swaps
   bubbles, like tapping the next bubble, for one-handed play.  Also
   Arcade's score sign, Vs CPU and Wi-Fi / Bluetooth games (your own
@@ -238,6 +245,8 @@ Java packages keep their original names (the Gradle `namespace`).
   difficulty multiplier (x1 Easy to x3 Insane).  The speed no longer
   increases.  So all difficulties share one leaderboard.
 - **Live score** on a wooden sign above "1 UP".
+- The "+points" that rise from cleared bubbles stay 2.4 s (was 1.2 s)
+  and fade slowly at the end, so they can be read.
 - The combo multiplier stops at ×3 (5 clearing shots in a row), but
   the streak keeps counting: past ×3 the flash reads "COMBO 8 ×3!", and
   the game-over summary and Stats show the longest streak.

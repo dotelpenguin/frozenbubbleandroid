@@ -715,6 +715,11 @@ public class FrozenGame extends GameScreen {
   public static final int PAUSE_BUTTON_2P_X = 167;
   /** How long the "+points" and combo texts show, in game steps. */
   public static final int SCORE_FX_TIME = 30;
+  /**
+   * How long a "+points" pop stays, in game steps (40 ms): 2.4 s, so
+   * it can be read after the bubbles fall (was SCORE_FX_TIME, 1.2 s).
+   */
+  public static final int POPUP_FX_TIME = 60;
 
   /** A "+150" rising from the cleared bubbles. */
   public static class ScorePopup {
@@ -786,7 +791,7 @@ public class FrozenGame extends GameScreen {
       shownScore += Math.max(1, (score - shownScore) / 4);
     }
     for (int i = popups.size() - 1; i >= 0; i--) {
-      if (++popups.elementAt(i).age >= SCORE_FX_TIME) {
+      if (++popups.elementAt(i).age >= POPUP_FX_TIME) {
         popups.removeElementAt(i);
       }
     }

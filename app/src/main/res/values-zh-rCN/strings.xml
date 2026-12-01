@@ -357,4 +357,12 @@
     <item quantity="one">%1$d 关</item>
     <item quantity="other">%1$d 关</item>
   </plurals>
+  <!-- Par in Puzzle: the start banner and the live counter. -->
+  <string name="par_banner_level">第 %1$d 关</string>
+  <string name="par_banner_par">标准杆 %1$d</string>
+  <plurals name="par_banner_goal">
+    <item quantity="other">%d 发以内</item>
+  </plurals>
+  <string name="par_counter">发射 %1$d / 标准杆 %2$d</string>
+  <string name="par_counter_left">剩 %1$d 发</string>
 </resources>
