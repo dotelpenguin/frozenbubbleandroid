@@ -70,8 +70,10 @@ public class Compressor {
   private BmpWrap compressor;
   private BmpWrap compressorHead;
   private double moveDown;
-  private int scroll;
+  private float scroll;   // steps (× speed) since the last pixel
   private int scrollMax;
+  /** Arcade row speed: 1 normally, faster for Ludicrous. */
+  private float speed = 1f;
   private int steps;
 
   public Compressor(BmpWrap compressorHead, BmpWrap compressor) {
@@ -79,12 +81,25 @@ public class Compressor {
     setBitmaps(compressorHead, compressor);
   }
 
+  /**
+   * One game step of the Arcade field's creep: a pixel every
+   * (scrollMax + 2) steps at speed 1 (as before), sooner when faster.
+   * @return whether it moved a pixel this step.
+   */
   public boolean checkScroll() {
-    if (scroll++ > scrollMax) {
-      scroll = 0;
+    float cycle = scrollMax + 2;
+    scroll += speed;
+    if (scroll >= cycle) {
+      scroll -= cycle;
       moveDown += 1.;
+      return true;
     }
-    return scroll == 0;
+    return false;
+  }
+
+  /** How fast the Arcade field creeps (1: normal). */
+  public void setSpeed(float speed) {
+    this.speed = speed;
   }
 
   /**
@@ -95,7 +110,7 @@ public class Compressor {
    */
   public float scrollFraction(float alpha) {
     float cycle = scrollMax + 2;   // checkScroll() steps once per cycle
-    return Math.max(0f, Math.min(1f, (scroll + alpha) / cycle));
+    return Math.max(0f, Math.min(1f, (scroll + (alpha * speed)) / cycle));
   }
 
   public double getMoveDown() {
@@ -156,7 +171,7 @@ public class Compressor {
 
   public void saveState(Bundle map, int id) {
     map.putDouble(String.format("%d-compressor-moveDown", id), moveDown);
-    map.putInt(String.format("%d-compressor-scroll", id), scroll);
+    map.putInt(String.format("%d-compressor-scroll", id), (int) scroll);
     map.putInt(String.format("%d-compressor-scrollMax", id), scrollMax);
     map.putInt(String.format("%d-compressor-steps", id), steps);
     map.putInt(String.format("%d-compressor-steps", id), steps);

@@ -112,6 +112,7 @@
     <item>Mittel</item>
     <item>Schwer</item>
     <item>Wahnsinnig</item>
+    <item>Irrwitzig</item>
   </string-array>
   <string name="opt_hurry">Eile-Modus</string>
   <string name="opt_effects">Effekte</string>

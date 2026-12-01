@@ -112,6 +112,7 @@
     <item>Miðlungs</item>
     <item>Erfitt</item>
     <item>Brjálað</item>
+    <item>Fáránlegt</item>
   </string-array>
   <string name="opt_hurry">Flýtistilling</string>
   <string name="opt_effects">Áhrif</string>

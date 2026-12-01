@@ -112,6 +112,7 @@
     <item>Moyen</item>
     <item>Difficile</item>
     <item>Démentiel</item>
+    <item>Délirant</item>
   </string-array>
   <string name="opt_hurry">Mode pressé</string>
   <string name="opt_effects">Effets</string>

@@ -113,6 +113,7 @@
     <item>Medium</item>
     <item>Hard</item>
     <item>Insane</item>
+    <item>Ludicrous</item>
   </string-array>
   <string name="opt_hurry">Hurry Mode</string>
   <string name="opt_effects">Effects</string>

@@ -249,6 +249,9 @@ public class FrozenGame extends GameScreen {
     this.addSprite(penguin);
 
     compressor   = new Compressor(compressorHead_arg, compressor_arg);
+    if (ludicrous()) {
+      compressor.setSpeed(LUDICROUS_SPEED);
+    }
     hurrySprite  = new ImageSprite(new Rect(203, 265, 203 + 240, 265 + 90),
                                    hurry_arg);
     pausedSprite = new ImageSprite(new Rect(152, PAUSED_PANEL_Y, 337, 116),
@@ -460,6 +463,27 @@ public class FrozenGame extends GameScreen {
   }
 
   /** This Puzzle level's rules (defaults in Arcade and 2 Player). */
+  /** Ludicrous: how much faster the Arcade rows come in (tune). */
+  public static final float LUDICROUS_SPEED = 1.18f;
+
+  /**
+   * A one player Arcade game at Ludicrous: rows come in faster and the
+   * bubbles can't be swapped.
+   */
+  public boolean ludicrous() {
+    return isArcade && (malusBar == null) && (levelManager != null) &&
+           (levelManager.getLevelIndex() >= LevelManager.LUDICROUS);
+  }
+
+  /** How long the "no swapping" sign shows after a try, in steps. */
+  public static final int SWAP_DENIED_TIME = 25;
+  private int swapDeniedAge = SWAP_DENIED_TIME;
+
+  /** Steps since a swap was refused (SWAP_DENIED_TIME or more: none). */
+  public int getSwapDeniedAge() {
+    return swapDeniedAge;
+  }
+
   public LevelManager.Rules rules() {
     if (isArcade || (malusBar != null) || (levelManager == null)) {
       return LevelManager.DEFAULTS;
@@ -767,11 +791,11 @@ public class FrozenGame extends GameScreen {
       com.efortin.frozenbubble.Stats.best(com.efortin.frozenbubble.Stats.BEST_COMBO, c);
       com.efortin.frozenbubble.Stats.best(com.efortin.frozenbubble.Stats.LONGEST_STREAK, combo);
     }
-    int d = Math.max(LevelManager.EASY,
-                     Math.min(LevelManager.INSANE, levelManager.getLevelIndex()));
-    // x (c + 1) / 2 for the combo, x (d - 2) / 2 for the difficulty.
+    // x (c + 1) / 2 for the combo, x halves / 2 for the difficulty
+    // (Easy x1 ... Insane x3, Ludicrous x4).
+    int halves = LevelManager.scoreHalves(levelManager.getLevelIndex());
     long points = Math.round(clearPoints(popped, dropped) *
-                             (c + 1) * (d - 2) / 4.0);
+                             (c + 1) * halves / 4.0);
     score += points;
     popups.addElement(new ScorePopup((float) x + 16, (float) y, points));
     if (combo >= 2) {
@@ -797,6 +821,9 @@ public class FrozenGame extends GameScreen {
     }
     if (comboAge < SCORE_FX_TIME) {
       comboAge++;
+    }
+    if (swapDeniedAge < SWAP_DENIED_TIME) {
+      swapDeniedAge++;
     }
   }
 
@@ -1342,7 +1369,8 @@ public class FrozenGame extends GameScreen {
       for (int i = 0; i < LevelManager.LANES; i++) {
         if (lanes[i]) {
           numBubblesLaunched++;
-          int color = random.nextInt(FrozenBubble.getDifficulty());
+          int color = random.nextInt(
+              LevelManager.colours(FrozenBubble.getDifficulty()));
           malusBar.setAttackBubble(i, color);
           BubbleSprite malusBubble = new BubbleSprite(
             new Rect(columnX[i], 44+(LevelManager.MAX_ROWS*28), 32, 32),
@@ -1841,6 +1869,11 @@ public class FrozenGame extends GameScreen {
   }
 
   public void swapNextLaunchBubble() {
+    if (ludicrous()) {
+      // No swapping at Ludicrous (button, sign tap and key alike).
+      swapDeniedAge = 0;
+      return;
+    }
     if (currentColor != nextColor) {
       int tempColor = currentColor;
       currentColor  = nextColor;

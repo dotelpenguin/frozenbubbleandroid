@@ -244,9 +244,10 @@ public class HighScores {
   private static final int[] MEDALS = {
     R.drawable.bubble_5_hd, R.drawable.bubble_2_hd, R.drawable.bubble_8_hd,
   };
-  /** A dot colour for each difficulty, Easy (4 colours) ... Insane (8). */
+  /** A dot colour for each difficulty, Easy (4 colours) ... Insane (8),
+   *  Ludicrous (purple). */
   private static final int[] DIFFICULTY_COLOURS = {
-    0xFF3CBE5F, 0xFF465AD7, 0xFFEBD23C, 0xFFF08C32, 0xFFD73C46,
+    0xFF3CBE5F, 0xFF465AD7, 0xFFEBD23C, 0xFFF08C32, 0xFFD73C46, 0xFFA040E0,
   };
 
   /** Points as "48 210": a thin space between thousands, any language. */
@@ -355,7 +356,7 @@ public class HighScores {
         LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
     // The difficulty: a coloured dot and its name.
     int d = Math.max(org.jfedor.frozenbubble.LevelManager.EASY,
-                     Math.min(org.jfedor.frozenbubble.LevelManager.INSANE,
+                     Math.min(org.jfedor.frozenbubble.LevelManager.LUDICROUS,
                               hi.getLevel()));
     android.graphics.drawable.GradientDrawable dot =
         new android.graphics.drawable.GradientDrawable();

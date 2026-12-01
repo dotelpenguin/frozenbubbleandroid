@@ -112,6 +112,7 @@
     <item>Médio</item>
     <item>Difícil</item>
     <item>Insano</item>
+    <item>Absurdo</item>
   </string-array>
   <string name="opt_hurry">Modo pressa</string>
   <string name="opt_effects">Efeitos</string>

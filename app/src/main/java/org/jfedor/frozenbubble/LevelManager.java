@@ -76,6 +76,12 @@ public class LevelManager {
   public static final int MODERATE = 6;
   public static final int HARD     = 7;
   public static final int INSANE   = 8;
+  /**
+   * Arcade only, after Insane: Insane's 8 colours, rows coming in
+   * faster, no swapping bubbles, score ×4.  Its own value (not a 9th
+   * colour): use colours() for the number of colours.
+   */
+  public static final int LUDICROUS = 9;
 
   public static final String[] DifficultyStrings = {
     "frozen bubble",
@@ -86,8 +92,20 @@ public class LevelManager {
     "normal",
     "medium",
     "hard",
-    "insane"
+    "insane",
+    "ludicrous"
   };
+
+  /** The number of bubble colours for a difficulty (Ludicrous: 8). */
+  public static int colours(int difficulty) {
+    return Math.max(EASY, Math.min(INSANE, difficulty));
+  }
+
+  /** The Arcade score multiplier, in halves: Easy 2 (×1) ... Insane 6
+   *  (×3), Ludicrous 8 (×4). */
+  public static int scoreHalves(int difficulty) {
+    return (difficulty >= LUDICROUS) ? 8 : (colours(difficulty) - 2);
+  }
 
   private boolean randomMode;
   private long randomSeed;
@@ -185,8 +203,8 @@ public class LevelManager {
     }
     if (currentLevel < EASY)
       currentLevel = EASY;
-    else if (currentLevel > INSANE) {
-      currentLevel = INSANE;
+    else if (currentLevel > LUDICROUS) {
+      currentLevel = LUDICROUS;
     }
     levelList = new Vector<byte[][]>();
     levelList.addElement(getLevel(null));
@@ -327,7 +345,7 @@ public class LevelManager {
       Random rand = new Random(randomSeed);
       for (int j = 0; j < VS_ROWS; j++) {
         for (int i = 0; i < NUM_COLS; i++) {
-          temp[i][j] = (byte)rand.nextInt(currentLevel);
+          temp[i][j] = (byte)rand.nextInt(colours(currentLevel));
         }
         if (FrozenBubble.arcadeGame) {
           rowOffset = (rowOffset + 1) % 2;
@@ -343,7 +361,7 @@ public class LevelManager {
     Random rand    = new Random(randomSeed);
 
     for (int column = 0; column < NUM_COLS; column++) {
-      tempRow[column] = (byte)rand.nextInt(currentLevel);
+      tempRow[column] = (byte)rand.nextInt(colours(currentLevel));
     }
 
     if (FrozenBubble.arcadeGame) {

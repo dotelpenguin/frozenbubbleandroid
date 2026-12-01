@@ -1116,7 +1116,7 @@ public class OptionsMenus {
                                       int colours) {
     return context.getString(R.string.opt_difficulty_value,
                              difficultyName(context, colours),
-                             clampDifficulty(colours));
+                             LevelManager.colours(colours));
   }
 
   /** A difficulty's name: "Normal". */
@@ -1128,7 +1128,7 @@ public class OptionsMenus {
   }
 
   private static int clampDifficulty(int colours) {
-    return Math.max(LevelManager.EASY, Math.min(LevelManager.INSANE, colours));
+    return Math.max(LevelManager.EASY, Math.min(LevelManager.LUDICROUS, colours));
   }
 
   private static int clamp(int v, int min, int max) {

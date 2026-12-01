@@ -334,7 +334,8 @@ public final class ArcadeSummary {
     int d = s.getInt("difficulty", org.jfedor.frozenbubble.LevelManager.NORMAL);
     root.addView(text(activity, activity.getString(R.string.opt_difficulty) +
         ": " + OptionsMenus.difficultyName(activity, d) +
-        "  ·  ×" + half(d - 2), 16, Typeface.DEFAULT_BOLD, Color.WHITE,
+        "  ·  ×" + half(org.jfedor.frozenbubble.LevelManager.scoreHalves(d)),
+        16, Typeface.DEFAULT_BOLD, Color.WHITE,
         Color.BLACK));
 
     // The stats, in small bubbles: three, then two.

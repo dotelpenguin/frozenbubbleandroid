@@ -112,6 +112,7 @@
     <item>中等</item>
     <item>困难</item>
     <item>疯狂</item>
+    <item>离谱</item>
   </string-array>
   <string name="opt_hurry">催促模式</string>
   <string name="opt_effects">特效</string>

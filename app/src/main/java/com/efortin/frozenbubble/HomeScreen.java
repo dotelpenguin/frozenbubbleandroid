@@ -1574,7 +1574,7 @@ public class HomeScreen extends Activity {
     int current = sp.getInt(OptionsMenus.KEY_DIFFICULTY,
                             org.jfedor.frozenbubble.LevelManager.NORMAL);
     int first = org.jfedor.frozenbubble.LevelManager.EASY;
-    int last  = org.jfedor.frozenbubble.LevelManager.INSANE;
+    int last  = org.jfedor.frozenbubble.LevelManager.LUDICROUS;
     Button[] buttons = new Button[(last - first) + 2];
     for (int d = first; d <= last; d++) {
       final int difficulty = d;

@@ -112,6 +112,7 @@
     <item>Medio</item>
     <item>Difícil</item>
     <item>Demencial</item>
+    <item>Absurdo</item>
   </string-array>
   <string name="opt_hurry">Modo prisa</string>
   <string name="opt_effects">Efectos</string>
