@@ -68,7 +68,7 @@ public class ModPlayer {
    */
   private boolean musicOn = true;
   /*
-   * The native player (libmodplug) holds one song for the whole app, so
+   * The native player (libopenmpt) holds one song for the whole app, so
    * a second player, such as the credits, replaces the song of the
    * screen underneath it, and unloads it when closed.  Each player
    * remembers its own song, and reloads it when it resumes if another

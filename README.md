@@ -67,8 +67,8 @@ source software, I've set it free.
 ## Building
 
 Open the folder in Android Studio, let Gradle sync, then Run 'app'.  Built
-with Android Gradle Plugin 9.4, Gradle 9.6, Java 17; the libmodplug music
-player is built with CMake from `app/src/main/cpp`.  See
+with Android Gradle Plugin 9.4, Gradle 9.6, Java 17; the music player
+(libopenmpt and AdPlug) is built with CMake from `app/src/main/cpp`.  See
 [docs/BUILDING.md](docs/BUILDING.md) for terminal builds.
 
 ## Download

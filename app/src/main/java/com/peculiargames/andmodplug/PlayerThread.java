@@ -128,24 +128,6 @@ public class PlayerThread extends Thread {
   private final static String LOGPREFIX = "PLAYERTHREAD";
 
   /*
-   * Constant for <code>setPatternLoopRange()</code> calls - change to
-   * new pattern range immediately.
-   */
-  public final static int PATTERN_CHANGE_IMMEDIATE = 1;
-
-  /*
-   * Constant for <code>setPatternLoopRange()</code> calls - change to
-   * new pattern range after currently playing pattern finishes.
-   */
-  public final static int PATTERN_CHANGE_AFTER_CURRENT = 2;
-
-  /*
-   * Constant for <code>setPatternLoopRange()</code> calls - change to
-   * new pattern range after current range of patterns finishes playing.
-   */
-  public final static int PATTERN_CHANGE_AFTER_GROUP = 3;
-
-  /*
    * Constant for <code>setLoopCount()</code> calls - loop song forever.
    */
   public final static int LOOP_SONG_FOREVER = -1;
@@ -289,11 +271,11 @@ public class PlayerThread extends Thread {
    */
   static {
     try {
-      System.loadLibrary("modplug-"+VERS);
-      //System.loadLibrary("modplug");
+      // libopenmpt (tracker songs) and AdPlug (AdLib .ROL), with their
+      // JNI: app/src/main/cpp.
+      System.loadLibrary("fbmusic");
     } catch (UnsatisfiedLinkError ule) {
-      Log.e(LOGPREFIX, "WARNING: Could not load libmodplug-"+VERS+".so");
-      Log.e(LOGPREFIX, "------ older or differently named libmodplug???");
+      Log.e(LOGPREFIX, "WARNING: Could not load libfbmusic.so");
     }
   }
 
@@ -1130,17 +1112,7 @@ public class PlayerThread extends Thread {
   }
 
   /**
-   * EXPERIMENTAL: Change patterns in a song (playing in PATTERN LOOP
-   * mode). Waits for the currently playing pattern to finish.
-   * @param newpattern - The new song pattern to start playing
-   * (repeating) in PATTERN LOOP mode.
-   */
-  public void changePattern(int newpattern) {
-    ModPlug_ChangePattern(newpattern);
-  }
-
-  /**
-   * EXPERIMENTAL: Get the current order
+   * The current order
    * @return the order.
    */
   public int getCurrentOrder() {
@@ -1148,7 +1120,7 @@ public class PlayerThread extends Thread {
   }
 
   /**
-   * EXPERIMENTAL: Get the current pattern
+   * The current pattern
    * @return the pattern.
    */
   public int getCurrentPattern() {
@@ -1156,7 +1128,7 @@ public class PlayerThread extends Thread {
   }
 
   /**
-   * EXPERIMENTAL: Get the current "position" in song
+   * The position in the song, in milliseconds.
    * @return the position.
    */
   public int getCurrentPos() {
@@ -1164,7 +1136,7 @@ public class PlayerThread extends Thread {
   }
 
   /**
-   * EXPERIMENTAL: Get the current row in the pattern
+   * The current row in the pattern
    * @return the row.
    */
   public int getCurrentRow() {
@@ -1172,110 +1144,24 @@ public class PlayerThread extends Thread {
   }
 
   /**
-   * EXPERIMENTAL: Get the maximum "position" in song
-   * @return the maximum position.
+   * The song's length, in milliseconds.
+   * @return the length.
    */
   public int getMaxPos() {
     return ModPlug_GetMaxPos();
   }
 
   /**
-   * EXPERIMENTAL: Get the default tempo from the song's header.
-   * @return the tempo.
-   */
-  public int getSongDefaultTempo() {
-    return ModPlug_GetNativeTempo();
-  }
-
-  /**
-   * EXPERIMENTAL: Modify the song's tempo (+ or -) by <code>mt</code>.
-   * @param mt - Modifier for the song's "native" tempo (positive values
-   * to increase tempo, negative values to decrease tempo).
-   */
-  public void modifyTempo(int mt) {
-    ModPlug_ChangeTempo(mt);
-  }
-
-  /**
-   * EXPERIMENTAL: Change song to PATTERN LOOP mode, repeating
-   * <code>pattern</code>.
-   * @param pattern - The song pattern to start playing(repeating) in
-   * PATTERN LOOP mode.
-   */
-  public void repeatPattern(int pattern) {
-    ModPlug_RepeatPattern(pattern);
-  }
-
-  /**
-   * EXPERIMENTAL: set the current pattern (pattern is changed but
-   * plays from current row in pattern).
-   * @param pattern - The new pattern to start playing immediately.
-   */
-  public void setCurrentPattern(int pattern) {
-    ModPlug_SetCurrentPattern(pattern);
-  }
-
-  /**
-   * EXPERIMENTAL: Set log printing flag.
-   * @param flag - <code>true</code> to start printing debug information
-   * to log output, <code>false</code> to stop.
-   */
-  public void setLogOutput(boolean flag) {
-    ModPlug_LogOutput(flag);
-  }
-
-  /**
-   * EXPERIMENTAL method to loop song the specified number of times.
-   * @param number - The number of times to loop (-1 = forever).
+   * How many times the song repeats: -1 forever, 0 play once.
+   * @param loopcount - the number of repeats (-1 = forever).
    */
   public void setLoopCount(int loopcount) {
     ModPlug_SetLoopCount(loopcount);
   }
 
-  /**
-   * EXPERIMENTAL: set the next pattern to play after current pattern
-   * finishes.
-   * @param pattern - The new pattern to start playing after the current
-   * pattern finishes playing.
-   */
-  public void setNextPattern(int pattern) {
-    ModPlug_SetNextPattern(pattern);
-  }
-
-  /**
-   * EXPERIMENTAL method to set song to PATTERN LOOP mode, repeating
-   * any pattern playing or subsequently set via
-   * <code>changePattern()</code>.
-   * @param flag - <code>true</code> to set PATTERN LOOP mode,
-   * <code>false</code> to turn off PATTERN LOOP mode.
-   */
-  public void setPatternLoopMode(boolean flag) {
-    ModPlug_SetPatternLoopMode(flag);
-  }
-
-  /**
-   * EXPERIMENTAL method to loop song in a group of patterns.
-   * @param from - Start of pattern range to play in loop.
-   * @param to - End of pattern range to play in loop.
-   * @param when - A constant flag (PATTERN_CHANGE_IMMEDIATE,
-   * PATTERN_CHANGE_AFTER_CURRENT, PATTERN_CHANGE_AFTER_GROUP) to signal
-   * when the new pattern range should take effect.
-   */
-  public void setPatternLoopRange(int from, int to, int when) {
-    ModPlug_SetPatternLoopRange(from, to, when);
-  }
-
-  /**
-   * EXPERIMENTAL: Set the song's tempo to <code>tempo</code>.
-   * @param tempo - The tempo for the song (overrides song's "native"
-   * tempo).
-   */
-  public void setTempo(int tempo) {
-    ModPlug_SetTempo(tempo);
-  }
-
   /*
-   * Native methods in our JNI libmodplug stub code.
+   * The tracker song player (openmpt_jni.cpp, on libopenmpt).  The
+   * names are libmodplug's, from before 1.6.
    */
   public native boolean ModPlug_CloseDown();
   public native boolean ModPlug_Init(int rate);
@@ -1295,18 +1181,7 @@ public class PlayerThread extends Thread {
   public native int     ModPlug_JNumChannels();
   public native boolean ModPlug_JUnload();
 
-  /*
-   * HACKS ;-).
-   */
-  public native void ModPlug_ChangeTempo(int tempotweak);
-  public native void ModPlug_ChangePattern(int newpattern);
-  public native void ModPlug_RepeatPattern(int pattern);
-  public native void ModPlug_SetCurrentPattern(int pattern);
-  public native void ModPlug_SetLoopCount(int loopcount);
-  public native void ModPlug_SetNextPattern(int pattern);
-  public native void ModPlug_SetPatternLoopMode(boolean flag);
-  public native void ModPlug_SetPatternLoopRange(int from, int to, int when);
-  public native void ModPlug_SetTempo(int tempo); 
+  public native void    ModPlug_SetLoopCount(int loopcount);
 
   /*
    * More info.
@@ -1317,10 +1192,10 @@ public class PlayerThread extends Thread {
   public native int     ModPlug_GetCurrentPos();
   public native int     ModPlug_GetCurrentRow();
   public native int     ModPlug_GetMaxPos();
-  public native int     ModPlug_GetNativeTempo();
 
-  /*
-   * Log output.
+  /**
+   * The file extensions the player can play, separated by ';'
+   * ("mod;s3m;xm;it;...").
    */
-  public native void ModPlug_LogOutput(boolean flag);
+  public static native String ModPlug_SupportedExtensions();
 }

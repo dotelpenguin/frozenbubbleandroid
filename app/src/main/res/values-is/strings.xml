@@ -32,6 +32,8 @@
     "\nhttps://code.google.com/archive/p/androgames-sample\n\n"
     "\nPatrick Casey - AndModPlug forritasafn\n"
     "\nhttp://www.peculiar-games.com/\n\n"
+    "\nOpenMPT - libopenmpt music engine (BSD-3-Clause)\n"
+    "\nhttps://lib.openmpt.org/\n\n"
     "\nMichel Racic - Umsjón með stigatalningu\n"
     "\n"
     "\nAstigmatic - Luckiest Guy font (Apache 2.0)\n\n"
@@ -179,7 +181,7 @@
   </plurals>
   <string name="hs_name_title">Nafn á stigatöflu</string>
   <string name="hs_name_message">Sláðu inn nafnið þitt:</string>
-  <string name="music_no_songs">%1$s: engin .mod/.xm/.it/.s3m/.rol lög fundust. Innbyggð tónlist verður spiluð.</string>
+  <string name="music_no_songs">%1$s: engin lög fundust (tracker-lög eins og .mod, .xm, .it, eða AdLib .rol). Innbyggð tónlist verður spiluð.</string>
   <plurals name="music_songs_found">
     <item quantity="one">%1$s: %2$d lag fannst.</item>
     <item quantity="other">%1$s: %2$d lög fundust.</item>

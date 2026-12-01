@@ -32,6 +32,8 @@
     "\nhttps://code.google.com/archive/p/androgames-sample\n\n"
     "\nPatrick Casey - AndModPlug Library\n"
     "\nhttp://www.peculiar-games.com/\n\n"
+    "\nOpenMPT - libopenmpt music engine (BSD-3-Clause)\n"
+    "\nhttps://lib.openmpt.org/\n\n"
     "\nMichel Racic - High Score Manager\n"
     "\n"
     "\nAstigmatic - Luckiest Guy font (Apache 2.0)\n\n"
@@ -181,7 +183,7 @@
   </plurals>
   <string name="hs_name_title">Nombre para la puntuación</string>
   <string name="hs_name_message">Escribe tu nombre:</string>
-  <string name="music_no_songs">%1$s: no se encontraron canciones .mod/.xm/.it/.s3m/.rol. Sonará la música incluida.</string>
+  <string name="music_no_songs">%1$s: no se encontraron canciones (de tracker, como .mod, .xm, .it, o AdLib .rol). Sonará la música incluida.</string>
   <plurals name="music_songs_found">
     <item quantity="one">%1$s: %2$d canción encontrada.</item>
     <item quantity="other">%1$s: %2$d canciones encontradas.</item>

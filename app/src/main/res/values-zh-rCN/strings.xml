@@ -32,6 +32,8 @@
     "\nhttps://code.google.com/archive/p/androgames-sample\n\n"
     "\nPatrick Casey - AndModPlug Library\n"
     "\nhttp://www.peculiar-games.com/\n\n"
+    "\nOpenMPT - libopenmpt music engine (BSD-3-Clause)\n"
+    "\nhttps://lib.openmpt.org/\n\n"
     "\nMichel Racic - High Score Manager\n"
     "\n"
     "\nAstigmatic - Luckiest Guy font (Apache 2.0)\n\n"
@@ -176,7 +178,7 @@
   </plurals>
   <string name="hs_name_title">高分榜名字</string>
   <string name="hs_name_message">请输入你的名字：</string>
-  <string name="music_no_songs">%1$s：未找到 .mod/.xm/.it/.s3m/.rol 歌曲，将播放内置音乐。</string>
+  <string name="music_no_songs">%1$s：未找到歌曲（如 .mod、.xm、.it 等 tracker 歌曲或 AdLib .rol），将播放内置音乐。</string>
   <plurals name="music_songs_found">
     <item quantity="other">%1$s：找到 %2$d 首歌曲。</item>
   </plurals>

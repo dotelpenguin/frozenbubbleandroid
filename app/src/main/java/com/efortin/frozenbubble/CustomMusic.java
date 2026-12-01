@@ -31,7 +31,8 @@ import java.util.Set;
 /**
  * Lets the player use their own songs from a folder on their device in
  * place of the built-in level music: tracker songs (.mod, .xm, .it,
- * .s3m) and AdLib Visual Composer songs (.rol).
+ * .s3m and the other formats libopenmpt plays) and AdLib Visual
+ * Composer songs (.rol).
  *
  * <p>A .rol song needs an instrument bank (.bnk).  For each song the
  * bank is, in order: one with the same name next to it ("song.bnk"),
@@ -49,11 +50,36 @@ public final class CustomMusic {
   /** Persisted content:// tree URI of the chosen folder. */
   public static final String KEY_FOLDER = "custom_music_folder";
 
-  /** Tracker formats libmodplug can play. */
-  private static final Set<String> EXTENSIONS = new HashSet<String>(
-      // Only the formats the music engine is built with (see
-      // cpp/CMakeLists.txt): the rarer readers were left out for safety.
-      Arrays.asList("mod", "xm", "it", "s3m"));
+  /**
+   * Tracker formats the music engine (libopenmpt) can play: its own
+   * list ("mod;s3m;xm;it;...", about 65), without these.
+   */
+  private static final Set<String> NOT_LISTED = new HashSet<String>(
+      // MO3 stores its samples as MP3 or Vorbis, which the game is
+      // built without (cpp/CMakeLists.txt).
+      Arrays.asList("mo3"));
+  private static final Set<String> EXTENSIONS = trackerExtensions();
+
+  private static Set<String> trackerExtensions() {
+    Set<String> set = new HashSet<String>();
+    String list = null;
+    try {
+      list = com.peculiargames.andmodplug.PlayerThread
+          .ModPlug_SupportedExtensions();
+    } catch (UnsatisfiedLinkError e) {
+      // No music library: the four classic formats, as before 1.6.
+    }
+    if ((list == null) || list.isEmpty()) {
+      list = "mod;xm;it;s3m";
+    }
+    for (String ext : list.split(";")) {
+      ext = ext.trim().toLowerCase(Locale.ROOT);
+      if (!ext.isEmpty() && !NOT_LISTED.contains(ext)) {
+        set.add(ext);
+      }
+    }
+    return set;
+  }
 
   private static final int MAX_DEPTH = 3;    // subfolder levels scanned
   private static final int MAX_SONGS = 1000;

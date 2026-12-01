@@ -127,6 +127,16 @@ Java packages keep their original names (the Gradle `namespace`).
 - **My Music**: choose a folder of your own `.mod`, `.xm`, `.it` or
   `.s3m` songs (Android's folder picker); the built-in songs play if it
   has none.
+- **New music engine (1.6): libopenmpt** (0.8.9, BSD-3-Clause, from the
+  OpenMPT project) replaces libmodplug, which is no longer maintained
+  and kept getting security bugs.  More accurate playback, regular
+  security releases, and My Music now plays about 65 tracker formats
+  (MPTM, 669, AMF, AMS, DBM, DMF, FAR, IMF, MDL, MED, MTM, OKT, PLM,
+  PSM, PTM, STM, ULT, UMX and more) besides MOD, XM, IT and S3M.  Built
+  without MP3 / Vorbis decoding, so MO3 isn't listed.  4-channel MODs
+  are turned down 3.5 dB to match the old loudness (libopenmpt gives
+  them less headroom).  Our JNI is `cpp/openmpt_jni.cpp`; the unused
+  pattern / tempo extras of the old andmodplug JNI are gone.
 - **AdLib songs (1.1)**: the same folder can also hold AdLib Visual
   Composer songs (`.rol`), played on an emulated AdLib FM chip.  Each
   needs an instrument bank: `song.bnk` next to `song.rol`, or a

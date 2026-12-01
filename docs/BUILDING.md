@@ -5,7 +5,8 @@
 - **Android Studio** (a recent release; it brings its own Java 17+ in
   `jbr`, the Android SDK manager and Gradle).
 - From the SDK manager: **Android SDK Platform 36**, the **NDK** and
-  **CMake** (for the libmodplug music player in `app/src/main/cpp`).
+  **CMake** (for the music player, libopenmpt and AdPlug, in
+  `app/src/main/cpp`).
   Android Studio offers to install whatever is missing when it syncs.
 
 The build uses Android Gradle Plugin 9.4 (`gradle/libs.versions.toml`)
@@ -52,7 +53,7 @@ their warnings show.
 | `app/src/main/java/org/jfedor/frozenbubble/` | The game: activity, game view and thread, game rules, sprites, levels |
 | `app/src/main/java/com/efortin/frozenbubble/` | Home screen, menus and Options, level select, level packs, high scores, network and Bluetooth play, helpers |
 | `app/src/main/java/com/peculiargames/andmodplug/` | Java side of the music player |
-| `app/src/main/cpp/` | libmodplug and its JNI glue (CMake) |
+| `app/src/main/cpp/` | libopenmpt (tracker songs), AdPlug (AdLib .rol) and their JNI (CMake); see `libopenmpt/README-FB.md` |
 | `app/src/main/assets/levels.txt` | The 100 original Puzzle levels |
 | `app/src/main/assets/packs/` | The other level packs ([LEVEL_PACKS.md](LEVEL_PACKS.md)) |
 | `app/src/main/assets/fonts/` | Luckiest Guy (Apache 2.0), for titles |
