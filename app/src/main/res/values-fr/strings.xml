@@ -373,6 +373,7 @@
     <item quantity="one">en %d tir ou moins</item>
     <item quantity="other">en %d tirs ou moins</item>
   </plurals>
+  <string name="par_banner_tap">Touche pour jouer</string>
   <string name="par_counter">Tirs %1$d / par %2$d</string>
   <string name="par_counter_left">encore %1$d</string>
 </resources>

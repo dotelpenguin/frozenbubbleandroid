@@ -1376,6 +1376,7 @@ public class GameView extends SurfaceView
       Effects.updateBeat();
       applyScreenShake(canvas);
       drawBackground(canvas);
+      holdParBannerWhilePaused();
       if (numPlayers == 1) {
         drawBestScore(canvas);
         drawShotsLeft(canvas);
@@ -1865,6 +1866,11 @@ public class GameView extends SurfaceView
     private String      mParsPack     = null;
     private FrozenGame  mParGame      = null;   // the game it was shown for
     private int         mParBannerAge = PAR_BANNER_TIME;
+    /**
+     * The banner is standing in for the pause panel: the level opened
+     * paused, and the next tap starts it (and closes the banner).
+     */
+    private volatile boolean mParBannerHeld = false;
     private final Paint mParPaint     = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF mParRect      = new RectF();
 
@@ -1891,18 +1897,61 @@ public class GameView extends SurfaceView
           ? pars[level] : 0;
     }
 
+    /**
+     * A new level (or game): show the banner, unless play is already
+     * under way (a game restored mid-level).
+     * @return whether the game changed.
+     */
+    private boolean syncParGame() {
+      if (mFrozenGame1 == mParGame) {
+        return false;
+      }
+      mParGame       = mFrozenGame1;
+      mParBannerHeld = false;
+      mParBannerAge  = ((mFrozenGame1 != null) &&
+                        (mFrozenGame1.getShots() == 0)) ? 0 : PAR_BANNER_TIME;
+      return true;
+    }
+
+    /** Whether the banner is up (Puzzle with a par, at a level's start). */
+    private boolean parBannerShowing() {
+      return (mFrozenGame1 != null) && (mFrozenGame1 == mParGame) &&
+             (mParBannerAge < PAR_BANNER_TIME) && (currentPar() > 0);
+    }
+
+    /**
+     * While the game is paused at the start of a level (a new level, a
+     * Continue, after Level cleared), the par banner replaces the pause
+     * panel, so there is one screen to tap past, not two.  Called as
+     * each frame is drawn (holding mSurfaceHolder).
+     */
+    private void holdParBannerWhilePaused() {
+      syncParGame();
+      if ((mMode != stateEnum.PAUSED) || mMenuDim || (numPlayers != 1) ||
+          FrozenBubble.arcadeGame || (mFrozenGame1 == null) ||
+          (mFrozenGame1.getShots() > 0) || !parBannerShowing()) {
+        return;
+      }
+      mParBannerHeld = true;
+      mParBannerAge  = 0;   // full strength until the tap
+      if (mFrozenGame1.pausePanelShown()) {
+        mFrozenGame1.resume();   // only takes the panel away
+      }
+    }
+
     /** Each game step: start the banner for a new level, age it. */
     private void tickParBanner() {
-      if (mFrozenGame1 != mParGame) {
-        // A new level (or game): show it, unless play is already under
-        // way (a restored game).
-        mParGame      = mFrozenGame1;
-        mParBannerAge = ((mFrozenGame1 != null) &&
-                         (mFrozenGame1.getShots() == 0)) ? 0 : PAR_BANNER_TIME;
+      if (syncParGame()) {
         return;
       }
       if ((mFrozenGame1 == null) || (mParBannerAge >= PAR_BANNER_TIME)) {
         return;
+      }
+      if (mParBannerHeld) {
+        // The tap that started the level: the banner goes now.
+        mParBannerHeld = false;
+        mParBannerAge  = Math.max(mParBannerAge,
+                                  PAR_BANNER_TIME - PAR_BANNER_FADE);
       }
       mParBannerAge++;
       if (mFrozenGame1.getShots() > 0) {
@@ -1917,22 +1966,24 @@ public class GameView extends SurfaceView
      * panel mid-board as a Puzzle level starts, fading after ~2 s.
      */
     private void drawParBanner(Canvas canvas) {
-      if ((mFrozenGame1 == null) || (mFrozenGame1 != mParGame) ||
-          (mParBannerAge >= PAR_BANNER_TIME)) {
+      if (!parBannerShowing()) {
         return;
       }
       int par = currentPar();
-      if (par <= 0) {
-        return;
-      }
       float a = Math.min(1f, (PAR_BANNER_TIME - mParBannerAge) /
                              (float) PAR_BANNER_FADE);
-      a *= Math.min(1f, (mParBannerAge + 1) / 4f);   // a quick fade in
+      if (!mParBannerHeld) {
+        a *= Math.min(1f, (mParBannerAge + 1) / 4f);   // a quick fade in
+      }
       float s  = (float) mDisplayScale;
       float cx = (BEST_X * s) + mDisplayDX;
       float cy = (PAR_BANNER_Y * s) + mDisplayDY;
+      boolean held = mParBannerHeld;
       float w  = 206 * s;
-      float h  = 80 * s;
+      float h  = (held ? 96 : 80) * s;
+      if (held) {
+        cy += 8 * s;   // the panel grows downwards for "Tap to play"
+      }
       Paint p  = mParPaint;
       p.setShadowLayer(0, 0, 0, 0);
       // A soft gold glow, the panel, its gold edge.
@@ -1984,6 +2035,16 @@ public class GameView extends SurfaceView
       p.setColor(0xFFF0FAFF);
       p.setAlpha((int) (255 * a));
       canvas.drawText(goal, x + starsW, y, p);
+      if (held) {
+        // In place of the pause panel: the tap that starts the level.
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        p.setTextSize(10 * s);
+        p.setColor(0xFFC8E6FF);
+        p.setAlpha((int) (0xC8 * a));
+        canvas.drawText(mContext.getString(R.string.par_banner_tap),
+                        cx, cy + (42 * s), p);
+      }
     }
 
     /**
@@ -3567,7 +3628,7 @@ public class GameView extends SurfaceView
              * couldn't see the board behind the panel.  A new game or
              * level has no panel, so its first tap plays at once.
              */
-            boolean covered = mMenuDim ||
+            boolean covered = mMenuDim || mParBannerHeld ||
                 ((mFrozenGame1 != null) && mFrozenGame1.pausePanelShown()) ||
                 ((numPlayers > 1) && (mFrozenGame2 != null) &&
                  mFrozenGame2.pausePanelShown());

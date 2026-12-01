@@ -370,6 +370,7 @@
     <item quantity="one">í %d skoti eða færri</item>
     <item quantity="other">í %d skotum eða færri</item>
   </plurals>
+  <string name="par_banner_tap">Pikkaðu til að spila</string>
   <string name="par_counter">Skot %1$d / par %2$d</string>
   <string name="par_counter_left">%1$d eftir</string>
 </resources>

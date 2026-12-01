@@ -186,7 +186,10 @@ Java packages keep their original names (the Gradle `namespace`).
   par 9 ★★★" counts live, its stars dimming past par and par + 50%.
   On a level with a shot limit it reads "… · 4 left" instead of a
   separate Shots left line.  Not for the Daily Puzzle (no par yet) or
-  a level editor's test.
+  a level editor's test.  When a level opens paused (Continue, after
+  Level cleared, coming back to the app before the first shot) the
+  banner takes the pause panel's place with "Tap to play": one tap
+  starts the level (without firing) and closes it.
 - **Tap the sign to swap**: tapping the "1 UP" sign at the top swaps
   bubbles, like tapping the next bubble, for one-handed play.  Also
   Arcade's score sign, Vs CPU and Wi-Fi / Bluetooth games (your own

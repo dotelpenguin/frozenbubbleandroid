@@ -371,6 +371,7 @@
     <item quantity="one">in %d shot or fewer</item>
     <item quantity="other">in %d shots or fewer</item>
   </plurals>
+  <string name="par_banner_tap">Tap to play</string>
   <string name="par_counter">Shots %1$d / par %2$d</string>
   <string name="par_counter_left">%1$d left</string>
 </resources>
