@@ -8,7 +8,8 @@ formats libopenmpt plays), replacing libmodplug in 1.6.
   https://github.com/OpenMPT/openmpt (the OpenMPT project's GitHub
   mirror).  Licence: BSD-3-Clause (`LICENSE`).
 - Copied unchanged: `common/`, `soundlib/`, `sounddsp/`, `src/`, the
-  top-level files of `libopenmpt/`, and `LICENSE`.  Left out: the
+  top-level files of `libopenmpt/`, `build/svn_version/svn_version.h`
+  (included by `common/version.cpp`), and `LICENSE`.  Left out: the
   tracker (`mptrack/`), the player apps, plugins for other players,
   tests, and `include/` (third-party code we don't build: mpg123,
   Vorbis, minimp3, stb_vorbis, ...).
