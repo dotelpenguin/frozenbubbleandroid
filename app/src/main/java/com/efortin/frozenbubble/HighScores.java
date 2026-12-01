@@ -695,7 +695,7 @@ public class HighScores {
     return ((n % 2) == 0) ? Integer.toString(n / 2) : (n / 2) + ".5";
   }
 
-  private TextView label(String text, int sizeDp, Typeface face, int colour) {
+  private TextView label(CharSequence text, int sizeDp, Typeface face, int colour) {
     TextView t = new TextView(activity);
     t.setText(text);
     t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, sizeDp);
