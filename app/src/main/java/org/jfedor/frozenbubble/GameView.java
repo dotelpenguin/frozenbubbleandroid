@@ -1436,6 +1436,13 @@ public class GameView extends SurfaceView
      */
     boolean doKeyDown(int keyCode, int deviceId) {
       boolean handled = false;
+      // Fire (the game fires on D-pad up or centre) on a running
+      // level's start banner only closes the banner.
+      if (((keyCode == KeyEvent.KEYCODE_DPAD_UP) ||
+           (keyCode == KeyEvent.KEYCODE_DPAD_CENTER)) &&
+          !isRemoteInput(deviceId) && dismissParBanner()) {
+        return true;
+      }
       /*
        * If this input came from a second connected gamepad, then it
        * came from player 2.
@@ -1639,6 +1646,24 @@ public class GameView extends SurfaceView
             ((PlayerInput) mLocalInput).mTouchSwap = true;
           }
         }
+        return true;
+      }
+
+      /*
+       * The start banner of a running level: the first touch only closes
+       * it (shots fire on touch down), and the rest of that touch is
+       * swallowed so it can't aim or fire either.
+       */
+      if (mSwallowTouch) {
+        if ((event.getAction() == MotionEvent.ACTION_UP) ||
+            (event.getAction() == MotionEvent.ACTION_CANCEL)) {
+          mSwallowTouch = false;
+        }
+        return true;
+      }
+      if ((event.getAction() == MotionEvent.ACTION_DOWN) &&
+          dismissParBanner()) {
+        mSwallowTouch = true;
         return true;
       }
 
@@ -1886,6 +1911,28 @@ public class GameView extends SurfaceView
     private boolean     mParBannerTall   = false;
     /** Its line says "Tap to continue" (resumed part way), not "play". */
     private boolean     mParBannerResume = false;
+    /** A tap or fire key asked to close the start banner (input thread). */
+    private volatile boolean mParBannerDismiss = false;
+    /** Swallow the rest of the touch that closed the banner. */
+    private boolean     mSwallowTouch    = false;
+
+    /**
+     * While a level is running with its start banner up (a new level, a
+     * retry after losing, Next Level), the first tap or fire press only
+     * closes the banner, as on the paused screen: it must not also fire
+     * a bubble the player couldn't aim past the banner.
+     * @return whether the banner takes this press.
+     */
+    private boolean dismissParBanner() {
+      if ((mMode != stateEnum.RUNNING) || mParBannerHeld ||
+          (mFrozenGame1 == null) || (mFrozenGame1.getShots() > 0) ||
+          (mParBannerAge >= (PAR_BANNER_TIME - PAR_BANNER_FADE)) ||
+          !parBannerShowing()) {
+        return false;
+      }
+      mParBannerDismiss = true;
+      return true;
+    }
     private final Paint mParPaint     = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF mParRect      = new RectF();
 
@@ -1924,6 +1971,7 @@ public class GameView extends SurfaceView
       mParGame       = mFrozenGame1;
       mParBannerHeld = false;
       mParBannerTall = false;
+      mParBannerDismiss = false;
       mParBannerAge  = ((mFrozenGame1 != null) &&
                         (mFrozenGame1.getShots() == 0)) ? 0 : PAR_BANNER_TIME;
       return true;
@@ -1976,6 +2024,12 @@ public class GameView extends SurfaceView
                                   PAR_BANNER_TIME - PAR_BANNER_FADE);
       }
       mParBannerAge++;
+      if (mParBannerDismiss) {
+        // Closed by a tap or fire press: fade out now.
+        mParBannerDismiss = false;
+        mParBannerAge = Math.max(mParBannerAge,
+                                 PAR_BANNER_TIME - PAR_BANNER_FADE);
+      }
       if (mFrozenGame1.getShots() > 0) {
         // The first shot: fade out now.
         mParBannerAge = Math.max(mParBannerAge,
