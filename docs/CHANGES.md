@@ -14,7 +14,9 @@ Version: the original was 4.4 (code 54); Frozen Bubble HD starts again at
 Arcade row, Pack Complete, Help & About and Stats; 1.3 (code 4) adds
 the Daily Puzzle, stars, Level cleared!, Beat Pulse and the new menus; 1.4 (code 5)
 adds Demo mode and Back Up / Restore; 1.5 (code 6) adds My Levels (the level
-editor) and level rules.  The app is now
+editor) and level rules; 1.6 (code 7) adds par on the board, stars in Stats,
+Ludicrous, a new music engine (libopenmpt) and a same-version check for
+2 player games.  The app is now
 **Frozen Bubble HD**, with its own application ID,
 `io.github.dotelpenguin.frozenbubblehd` (was `org.jfedor.frozenbubble`),
 so it installs beside the original rather than over it.  It starts with

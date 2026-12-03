@@ -1,0 +1,6 @@
+1.6:
+- Par on the board: a start banner and a live shots / par counter
+- Your stars in High Scores › Stats, by pack
+- Ludicrous Arcade: faster rows, no swapping, ×4 points
+- New music engine (libopenmpt): about 60 more song formats
+- 2 player over Wi-Fi / Bluetooth checks both phones match

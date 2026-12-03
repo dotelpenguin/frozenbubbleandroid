@@ -11,7 +11,7 @@
 <p><b>Arcade</b></p>
 <ul>
 <li>Endless play with points for every bubble cleared, more for dropped ones.</li>
-<li>Combos for clearing shots in a row, and five difficulties from Easy to Insane, all on one leaderboard.</li>
+<li>Combos for clearing shots in a row, and six difficulties from Easy to Ludicrous (faster rows, no swapping, ×4 points), all on one leaderboard.</li>
 <li>A live score and a game over summary with your best combo and longest streak.</li>
 </ul>
 
@@ -22,7 +22,7 @@
 
 <p><b>Your own music</b></p>
 <ul>
-<li>Choose a folder of your own tracker songs (.mod, .xm, .it, .s3m) or AdLib songs (.rol with their .bnk instrument banks), and the game plays them.</li>
+<li>Choose a folder of your own tracker songs (.mod, .xm, .it, .s3m and about 60 more formats) or AdLib songs (.rol with their .bnk instrument banks), and the game plays them.</li>
 <li>The music pauses for calls and other apps, and stops when headphones are unplugged.</li>
 </ul>
 
